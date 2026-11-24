@@ -118,13 +118,16 @@ const AuthCard = ({type, view, previousView, open, leaving, onSwitch, onClose, o
 
     const [email, setEmail] = useState<string>("");
     const [password, setPassword] = useState<string>("");
+    const [confirmPassword, setConfirmPassword] = useState<string>("");
     const [showPassword, setShowPassword] = useState<boolean>(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
     const [submitting, setSubmitting] = useState<boolean>(false);
     const [message, setMessage] = useState<{kind: 'error' | 'success', text: string} | null>(null);
 
     const switchTo = (next: View) => {
         setMessage(null);
         setShowPassword(false);
+        setShowConfirmPassword(false);
         onSwitch(next);
     };
 
@@ -161,12 +164,17 @@ const AuthCard = ({type, view, previousView, open, leaving, onSwitch, onClose, o
         }
 
         const action = type === 'register' ? emailRegister : emailLogin;
+        const isPasswordMatch = password.trim() === confirmPassword.trim();
+
         const ok = await run (async () => {
             await action(email, password);
 
             if (type === "register") {
+                if (!isPasswordMatch) throw new Error("Le password non coincidono");
+                const username = generateUsername();
+
                 try {
-                    await updateUsername(generateUsername());
+                    await updateUsername(username);
                 } catch (error) {
                     console.error(`[ERROR] ${error}`)
                 };
@@ -228,7 +236,7 @@ const AuthCard = ({type, view, previousView, open, leaving, onSwitch, onClose, o
                             minLength={type === 'register' ? 6 : undefined}
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            className={`${FIELD_CLASS} pr-11`}
+                            className={`${FIELD_CLASS} pr-12`}
                             required
                         />
 
@@ -243,6 +251,32 @@ const AuthCard = ({type, view, previousView, open, leaving, onSwitch, onClose, o
                             {showPassword ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
                         </button>
                     </div>
+
+                    {type === "register" && (
+                        <div className="relative flex items-center w-full">
+                            <input 
+                                type={showPassword ? "text" : "confirm-password"}
+                                placeholder="••••••••"
+                                autoComplete={"current-password"}
+                                minLength={type === 'register' ? 6 : undefined}
+                                value={confirmPassword}
+                                onChange={(e) => setConfirmPassword(e.target.value)}
+                                className={`${FIELD_CLASS} pr-12`}
+                                required
+                            />
+
+                            <button
+                                type="button"
+                                aria-label={showConfirmPassword ? "Nascondi password" : "Mostra password"}
+                                aria-pressed={showConfirmPassword}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer p-2 text-(--text)/60 transition hover:text-(--text)"
+                                onMouseDown={(event) => event.preventDefault()}
+                                onClick={() => setShowConfirmPassword((visible) => !visible)}
+                            >
+                                {showConfirmPassword ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
+                            </button>
+                        </div>
+                    )}
                 </div>
             )}
 
