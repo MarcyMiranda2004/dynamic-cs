@@ -3,6 +3,7 @@ import {Navigate, useNavigate} from "react-router-dom";
 import {LOGO_TRANSITION_NAME, navigateWithLogoFlight, prefersReducedMotion} from "@/utils/viewTransition";
 import {auth, emailLogin, emailRegister, getAuthErrorMessage, googleLogin, passwordReset, updateUsername} from "@/config/firebaseConfig";
 import {EyeIcon, EyeOffIcon} from "lucide-react";
+import {useValidatePassword} from "@/hooks/auth/useValidatePassword";
 
 // #region Style 
 const LEAVE_HOLD_MS = 1100;
@@ -124,6 +125,8 @@ const AuthCard = ({type, view, previousView, open, leaving, onSwitch, onClose, o
     const [submitting, setSubmitting] = useState<boolean>(false);
     const [message, setMessage] = useState<{kind: 'error' | 'success', text: string} | null>(null);
 
+    const { isValid, errorMessage } = useValidatePassword(password);
+
     const switchTo = (next: View) => {
         setMessage(null);
         setShowPassword(false);
@@ -152,25 +155,40 @@ const AuthCard = ({type, view, previousView, open, leaving, onSwitch, onClose, o
         }
     };
 
+    const checkRegistrationPassword = () => {
+        const matchingPassword = password === confirmPassword
+        if (!matchingPassword) {
+            setMessage({kind: 'error', text: "Le password non coincidono."});
+            return false;
+        }
+
+        const isValidPassword = isValid;
+        if (!isValid) {
+            setMessage({ kind: 'error', text: errorMessage ?? "" });
+            return false;
+        }
+
+        return matchingPassword && isValidPassword;
+    };
+
     const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
+
         if (submitting) return;
 
         if (type === 'recover') {
-            if (await run(() => passwordReset(email))) {
-                setMessage({kind: 'success', text: "Se l'indirizzo è registrato, riceverai un'email con le istruzioni per reimpostare la password."});
-            }
+            if (await run(() => passwordReset(email))) setMessage({kind: 'success', text: "Se l'indirizzo è registrato, riceverai un'email con le istruzioni per reimpostare la password."});
             return;
         }
 
+        if (type === "register" && !checkRegistrationPassword()) return;
+
         const action = type === 'register' ? emailRegister : emailLogin;
-        const isPasswordMatch = password.trim() === confirmPassword.trim();
 
         const ok = await run (async () => {
             await action(email, password);
 
             if (type === "register") {
-                if (!isPasswordMatch) throw new Error("Le password non coincidono");
                 const username = generateUsername();
 
                 try {
@@ -254,22 +272,26 @@ const AuthCard = ({type, view, previousView, open, leaving, onSwitch, onClose, o
 
                     {type === "register" && (
                         <div className="relative flex items-center w-full">
-                            <input 
-                                type={showPassword ? "text" : "confirm-password"}
-                                placeholder="••••••••"
-                                autoComplete={"current-password"}
-                                minLength={type === 'register' ? 6 : undefined}
-                                value={confirmPassword}
-                                onChange={(e) => setConfirmPassword(e.target.value)}
-                                className={`${FIELD_CLASS} pr-12`}
-                                required
-                            />
+                            <div className="flex flex-col w-full gap-2">
+                                <label>Conferma password</label>
+
+                                <input 
+                                    type={showConfirmPassword ? "text" : "password"}
+                                    placeholder="••••••••"
+                                    autoComplete="new-password"
+                                    minLength={type === 'register' ? 6 : undefined}
+                                    value={confirmPassword}
+                                    onChange={(e) => setConfirmPassword(e.target.value)}
+                                    className={`${FIELD_CLASS} pr-12`}
+                                    required
+                                />
+                            </div>
 
                             <button
                                 type="button"
                                 aria-label={showConfirmPassword ? "Nascondi password" : "Mostra password"}
                                 aria-pressed={showConfirmPassword}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer p-2 text-(--text)/60 transition hover:text-(--text)"
+                                className="absolute right-2 top-1/2 -translate-y-1/3 cursor-pointer p-2 mt-2 text-(--text)/60 transition hover:text-(--text)"
                                 onMouseDown={(event) => event.preventDefault()}
                                 onClick={() => setShowConfirmPassword((visible) => !visible)}
                             >

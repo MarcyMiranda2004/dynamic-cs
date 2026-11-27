@@ -89,6 +89,7 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   'auth/user-disabled': 'Questo account è stato disattivato.',
   'auth/popup-blocked': 'Il browser ha bloccato la finestra di Google. Consenti i popup e riprova.',
   'auth/account-exists-with-different-credential': "Esiste già un account con questa email, ma con un altro metodo di accesso.",
+  'auth/registration-not-matching-password': "Le password non coincidono"
 };
 
 const SILENT_AUTH_ERRORS = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'];

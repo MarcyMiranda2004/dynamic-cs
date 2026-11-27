@@ -29,16 +29,13 @@ const SidebarContent = ({orientation}: {orientation: 'vertical' | 'horizontal'})
     ];
 
     const matchButton = buttons.find((btn: ActionLinkButton) => btn.destination === location.pathname);
-    const activeButtonId = matchButton ? matchButton.id : null
+    const includeButton = buttons.find((btn: ActionLinkButton) => location.pathname.includes(`${btn.destination}/`));
+    const activeButton = matchButton ?? includeButton;
 
     return (
-        <div className={
-            orientation === 'vertical' 
-                ? 'sticky top-4 flex flex-col gap-4 w-fit' 
-                : 'flex w-full justify-around gap-2'
-        }>
+        <div className={orientation === 'vertical' ? 'sticky top-4 flex flex-col gap-4 w-fit' : 'flex w-full justify-around gap-2'}>
             {buttons.map((button: ActionLinkButton) => { 
-                const isActive = activeButtonId === button.id;
+                const isActive = activeButton?.id === button.id;
 
                 return (
                     <button
