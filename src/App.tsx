@@ -29,7 +29,7 @@ function App() {
           <Route element={user.user ? <AppLayout user={user.user} /> : <Navigate to='/login' replace />}>
             <Route path='*' element={<NotFoundPage />} />
 
-            <Route path='profile' element={<ProfilePage />} />
+            <Route path='profile' element={<ProfilePage user={user.user} />} />
             <Route path='settings' element={<SettingsPage />} />
 
             <Route path='/' element={<HomePage />} />

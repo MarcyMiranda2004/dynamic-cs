@@ -23,6 +23,7 @@ const app = initializeApp(firebaseConfig);
 
 // #region Authentication
 export const auth = getAuth(app);
+export const user = auth.currentUser;
 
 export const logout = () => signOut(auth);
 
@@ -46,14 +47,18 @@ export const passwordReset = (email: string) =>
   sendPasswordResetEmail(auth, email.trim());
 
 export const updateUsername = async (username: string) => {
-  const user = auth.currentUser;
   if (!user) throw new Error("Utente non autenticato");
 
   const fixedUsername = username.trim();
   if (!fixedUsername) throw new Error("Username non valido")
 
-  await updateProfile(auth.currentUser!, {displayName: fixedUsername});
+  await updateProfile(user!, {displayName: fixedUsername});
   return fixedUsername;
+};
+
+export const updateAvatar = async (avatarUrl: string) => {
+  if (!user) throw new Error("Utente non autenticato");
+  await updateProfile(user!, {photoURL: avatarUrl})
 };
 
 // export const updatePhoto = async (user) => {

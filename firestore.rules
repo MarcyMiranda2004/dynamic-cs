@@ -5,6 +5,12 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && (!('avatar' in request.resource.data)
+            || (request.resource.data.avatar is string
+                && request.resource.data.avatar.size() < 60000
+                && request.resource.data.avatar.matches('data:image/(webp|jpeg);base64,.*')));
     }
 
     match /users/{uid}/characters/{id} {
