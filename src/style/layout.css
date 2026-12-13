@@ -33,27 +33,104 @@ body {
 };
 
 @utility dcs-app-shell {
-  @apply flex min-h-svh flex-1 flex-col;
+  @apply flex h-dvh flex-col overflow-hidden;
+};
+
+@utility dcs-frame {
+  @apply w-full px-4;
 };
 
 @utility dcs-app-body {
-  @apply flex min-w-0 flex-1 max-sm:pb-24;
+  @apply flex min-h-0 min-w-0 flex-1 gap-2 lg:gap-4;
 };
 
 @utility dcs-main-shell {
-  @apply w-full grow inset-0 ;
+  @apply min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pb-10 max-sm:-mx-4 max-sm:px-4 max-sm:pb-28 sm:pr-2 sm:rounded-tl-md sm:border-t sm:border-l sm:border-(--tile-border) sm:pt-6 sm:pl-6 lg:pr-4 has-[>.dcs-page]:pb-0;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 };
 
-@utility dcs-main-container {
-  @apply dcs-container min-w-0 flex-1;
+@utility dcs-page {
+  --page-ratio: 100%;
+  @apply flex h-full min-h-0 w-full min-w-0 flex-col gap-6 text-left sm:gap-8;
+
+  @media (width >= 80rem) {
+    --page-ratio: 90%;
+  }
+};
+
+@utility dcs-page-header {
+  padding-inline: calc((100% - min(var(--page-ratio, 100%), var(--page-max, 140rem))) / 2);
+};
+
+@utility dcs-page-body {
+  --bleed: 0.5rem;
+  @apply grid min-h-0 flex-1 grid-cols-1 content-start gap-6 overflow-y-auto overscroll-contain pt-1 pb-10 max-sm:pb-28 sm:gap-8;
+  margin-inline: calc(var(--bleed) * -1);
+  padding-inline: calc(var(--bleed) + (100% - min(var(--page-ratio, 100%), var(--page-max, 140rem))) / 2);
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (width < 40rem) {
+    --bleed: 1rem;
+  }
+};
+
+@media (width >= 40rem) {
+  .dcs-main-shell {
+    box-shadow: 0 0 0 100vmax var(--shell-tint);
+  }
+
+  .dcs-app-shell > header,
+  .dcs-sidebar-container-desktop {
+    position: relative;
+    z-index: 10;
+  }
+}
+
+@utility dcs-rail {
+  @apply w-24 shrink-0;
 };
 
 @utility dcs-sidebar-container-desktop {
-  @apply hidden shrink-0 p-4 sm:block;
+  @apply dcs-rail hidden sm:block;
 };
 
 @utility dcs-sidebar-container-mobile {
-  @apply w-fit mx-auto bg-linear-to-b from-(--fake-glass-bottom) to-(--bg)/90 to-75% fixed inset-x-2 bottom-2 z-50 flex justify-around p-2 sm:hidden rounded-full;
+  @apply fixed inset-x-0 z-50 mx-auto flex w-fit justify-around rounded-full p-1.5 sm:hidden;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, var(--fake-glass-bottom), color-mix(in srgb, var(--bg) 92%, transparent) 75%);
+  border: 1px solid var(--tile-border);
+  box-shadow: 0 18px 40px -16px var(--fake-glass-shadow);
+  backdrop-filter: blur(18px) saturate(150%);
+  transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.35s ease;
+  will-change: transform;
+
+  &[data-hidden="true"] {
+    transform: translate3d(0, calc(100% + 2rem), 0) scale(0.94);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &[data-hidden="true"]:focus-within {
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity 0.2s ease;
+
+    &[data-hidden="true"] {
+      transform: none;
+    }
+  }
 };
 /* #endregion */
 
@@ -67,7 +144,7 @@ body {
 
 /* #region Nav-buttons */
 @utility dcs-nav-button {
-  @apply relative isolate flex flex-col items-center rounded-2xl border border-transparent p-2 text-xs font-semibold text-(--text)/75 cursor-pointer
+  @apply relative isolate flex flex-col items-center gap-1.5 rounded-2xl border border-transparent px-2 py-3 text-[0.8rem] font-semibold max-sm:gap-1 max-sm:py-2 max-sm:text-xs text-(--text)/75 cursor-pointer
     transition-all duration-300 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--dcs-neon);
 
   &::before {
@@ -263,7 +340,7 @@ body {
 
 /* item del menu utente*/
 @utility dcs-menu-item {
-  @apply flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold text-(--text)/80 cursor-pointer
+  @apply flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[0.95rem] font-semibold text-(--text)/80 cursor-pointer
     transition-[color,background-color] duration-200 motion-reduce:transition-none
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--dcs-neon);
 
@@ -294,8 +371,8 @@ body {
 
 /* menu che esce da sotto il trigger */
 @utility dcs-menu-under {
-  @apply absolute z-30 inset-x-0 max-h-fit overflow-hidden overflow-y-auto rounded-2xl rounded-t-none p-2 pt-7 transition-all duration-200;
-  top: calc(100% - 1.2rem);
+  @apply absolute z-30 inset-x-0 max-h-fit overflow-hidden overflow-y-auto rounded-3xl rounded-t-none p-2.5 pt-9 transition-all duration-200;
+  top: calc(100% - 1.5rem);
   background: var(--fake-glass-bottom);
   border: 1px solid var(--fake-glass-border);
   box-shadow: 0 10px 24px -12px var(--fake-glass-shadow);

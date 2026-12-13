@@ -2,6 +2,7 @@ import DcsLogo from "@/components/elements/DcsLogo";
 import {logout} from "@/config/firebaseConfig";
 import type {ActionLinkButton} from "@/types/global-types";
 import {LOGO_SLOT_ATTRIBUTE, LOGO_TRANSITION_NAME} from "@/utils/viewTransition";
+import {getDisplayName} from "@/utils/user";
 import type {User} from "firebase/auth";
 import {ChevronRightIcon, LogOutIcon, SettingsIcon, UserIcon} from "lucide-react";
 import {useEffect, useRef, useState} from "react";
@@ -15,10 +16,10 @@ const LandingSpot = ({ destination }: { destination: string }) => {
         <div 
             role="img" 
             aria-label="Dynamic CS" 
-            className="grid size-[5em] place-items-center text-xs rounded-full hover:dcs-fake-glass"
+            className="grid size-[5.25em] place-items-center text-sm rounded-full hover:dcs-fake-glass"
             onClick={() => navigate(`${destination ?? ""}`)}
         >
-            <DcsLogo {...{[LOGO_SLOT_ATTRIBUTE]: ''}} style={{viewTransitionName: LOGO_TRANSITION_NAME}} className="dcs-logo-neon cursor-pointer" />
+            <DcsLogo {...{[LOGO_SLOT_ATTRIBUTE]: ''}} style={{viewTransitionName: LOGO_TRANSITION_NAME}} className="dcs-logo-neon cursor-pointer scale-105" />
         </div>
     )
 };
@@ -27,7 +28,7 @@ const UserMenu = ({ user }: { user: User | null }) => {
     const navigate = useNavigate();
     const [isOpen, setIsOpen] = useState<boolean>(false)
     const menuRef = useRef<HTMLDivElement>(null);
-    const iconSize = 16;
+    const iconSize = 20;
 
     // chiude il menu se clicco al di fuori
     useEffect(() => {
@@ -70,27 +71,25 @@ const UserMenu = ({ user }: { user: User | null }) => {
                 onClick={() => setIsOpen(!isOpen)}
                 className="dcs-menu-trigger"
             >
-                <div className="flex items-center gap-2">
-                    {/* Img profilo dell'utente */}
+                <div className="flex items-center gap-3">
                     {user?.photoURL ? (
-                        <img src={user?.photoURL}  className="rounded-full size-10"/>
+                        <img src={user?.photoURL} className="rounded-full size-12"/>
                     ) : (
-                        <span className="flex items-center rounded-full p-2 border border-(--accent-border) bg-(--accent-bg)">
-                           <UserIcon size={18} />
+                        <span className="grid size-12 place-items-center rounded-full border border-(--accent-border) bg-(--accent-bg)">
+                           <UserIcon size={22} />
                         </span>
                     )}
-                    
-                    {/* Username dell'utente */}
-                    <p>{user?.displayName ?? user?.email?.split("@")[0] ?? "Username"}</p>
+
+                    <p className="max-w-48 truncate text-base font-semibold">{getDisplayName(user)}</p>
                 </div>
 
-                <ChevronRightIcon size={14} className={`mx-2 ${isOpen ? "rotate-90" : ""}`} />
+                <ChevronRightIcon size={16} className={`mx-2.5 ${isOpen ? "rotate-90" : ""}`} />
             </div>
 
             {/* menu */}
             <div
                 onClick={() => setIsOpen(false)}
-                className={`dcs-menu-under ${isOpen ? "dcs-menu-open" : "dcs-menu-close"} space-y-2`}
+                className={`dcs-menu-under ${isOpen ? "dcs-menu-open" : "dcs-menu-close"} space-y-1`}
             >
                 {buttons.map((button: ActionLinkButton) => (
                     <button
@@ -112,12 +111,14 @@ const UserMenu = ({ user }: { user: User | null }) => {
 
 const Navbar = ({ user }: { user: User | null }) => {
     return (
-        <nav className="flex items-center justify-between py-4 px-8">
-            {/* slot di atterraggio del logo per l'animazione in transizione login => home */}
-            <LandingSpot destination="/" />
+        <nav className="flex items-center gap-6 py-4 sm:py-5 lg:gap-8">
+            <div className="flex shrink-0 justify-center sm:dcs-rail">
+                <LandingSpot destination="/" />
+            </div>
 
-            {/* menu utente */}
-            <UserMenu user={user} />
+            <div className="ml-auto">
+                <UserMenu user={user} />
+            </div>
         </nav>
     );
 };
