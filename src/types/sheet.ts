@@ -11,3 +11,15 @@ export interface LabeledField {
     label: string;
     value: string;
 }
+
+export interface CreationStep<TSheet extends BaseSheet = BaseSheet> {
+    id: string;
+    label: string;
+    isComplete: (sheet: TSheet) => boolean;
+}
+
+export interface CreationProgress {
+    done: number;
+    total: number;
+    nextStep: string | null;
+}

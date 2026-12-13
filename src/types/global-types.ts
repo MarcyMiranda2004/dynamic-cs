@@ -1,9 +1,10 @@
 import type {Timestamp} from "firebase/firestore";
 
 // #region 
-type UserDoc = {
+export type UserDoc = {
     username: string;
     avatar?: string; // URL https oppure data URL base64
+    favoriteSystems: string[];
     createdAt: Timestamp;
 };
 // #endregion
