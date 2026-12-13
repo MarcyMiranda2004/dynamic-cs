@@ -1,0 +1,258 @@
+@utility dcs-tile {
+  --tile-accent: color-mix(in srgb, var(--dcs-primary) 55%, transparent);
+  position: relative;
+  isolation: isolate;
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  border-radius: 1.25rem;
+  border: 1px solid var(--tile-border);
+  background:
+    radial-gradient(
+      130% 150% at var(--tile-glow-x, 100%) var(--tile-glow-y, 0%),
+      color-mix(in srgb, var(--tile-accent) var(--tile-glow), transparent),
+      transparent 60%
+    ),
+    linear-gradient(to bottom, var(--tile-fill-a), var(--tile-fill-b));
+  background-clip: padding-box;
+  box-shadow: inset 0 1px 0 var(--tile-highlight), var(--tile-shadow);
+}
+
+@utility dcs-tile-interactive {
+  cursor: pointer;
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.25s ease-out,
+    box-shadow 0.25s ease-out;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--tile-accent) 45%, var(--tile-border));
+    box-shadow:
+      inset 0 1px 0 var(--tile-highlight),
+      var(--tile-shadow-hover),
+      0 0 0 1px color-mix(in srgb, var(--tile-accent) 18%, transparent);
+  }
+
+  &:active {
+    transform: translateY(0) scale(0.99);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--dcs-neon);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover,
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+@utility dcs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid transparent;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease-out,
+    filter 0.2s ease-out,
+    background-color 0.2s ease-out,
+    border-color 0.2s ease-out;
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--dcs-neon);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  @media (width < 40rem) {
+    min-height: 44px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+@utility dcs-btn-primary {
+  color: #fff;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--dcs-primary) 85%, white),
+    var(--dcs-primary)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 8px 24px -10px color-mix(in srgb, var(--dcs-primary) 85%, transparent);
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.12);
+  }
+}
+
+@utility dcs-btn-ghost {
+  color: var(--text);
+  border-color: var(--tile-border);
+  background: var(--surface-soft);
+  box-shadow: inset 0 1px 0 var(--tile-highlight);
+
+  &:hover:not(:disabled) {
+    background: var(--surface-soft-hover);
+  }
+}
+
+@utility dcs-btn-icon {
+  padding: 0;
+  min-width: 2.5rem;
+
+  @media (width < 40rem) {
+    min-width: 44px;
+  }
+}
+
+@utility dcs-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  padding: 0 1rem;
+  border-radius: 9999px;
+  border: 1px solid var(--tile-border);
+  background: var(--surface-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  color: color-mix(in srgb, var(--text) 78%, transparent);
+  transition:
+    color 0.2s ease-out,
+    background-color 0.2s ease-out,
+    border-color 0.2s ease-out;
+
+  &:hover {
+    color: var(--text);
+    background: var(--surface-soft-hover);
+  }
+
+  &[aria-pressed="true"] {
+    color: var(--bg);
+    background: var(--text);
+    border-color: transparent;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--dcs-neon);
+    outline-offset: 2px;
+  }
+
+  @media (width < 40rem) {
+    min-height: 40px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@utility dcs-badge {
+  --badge-tone: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--badge-tone) 32%, transparent);
+  background: color-mix(in srgb, var(--badge-tone) 16%, transparent);
+  color: color-mix(in srgb, var(--badge-tone) var(--badge-mix), var(--text));
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@utility dcs-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.7rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@utility dcs-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--fake-glass-border);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--text) 70%, transparent);
+}
+
+@utility dcs-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text) 55%, transparent);
+}
+
+@utility dcs-display {
+  font-family: var(--heading);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+@utility dcs-field {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  border-radius: 9999px;
+  border: 1px solid var(--tile-border);
+  background: var(--surface-soft);
+  transition: border-color 0.2s ease-out, background-color 0.2s ease-out;
+
+  &:focus-within {
+    border-color: color-mix(in srgb, var(--dcs-neon) 60%, transparent);
+    background: var(--surface-soft-hover);
+  }
+
+  @media (width < 40rem) {
+    min-height: 44px;
+  }
+}
