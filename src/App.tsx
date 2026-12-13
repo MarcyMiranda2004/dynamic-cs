@@ -32,7 +32,7 @@ function App() {
             <Route path='profile' element={<ProfilePage user={user.user} />} />
             <Route path='settings' element={<SettingsPage />} />
 
-            <Route path='/' element={<HomePage />} />
+            <Route path='/' element={<HomePage user={user.user} />} />
             <Route path='characters' element={<CharactersPage />} />
 
             <Route path="sheets">
