@@ -42,9 +42,9 @@ const SheetHeader = () => {
                     aria-label="Ritratto: apri e modifica"
                     className="relative grid aspect-4/3 w-full cursor-pointer place-items-center overflow-hidden border border-cpr-red/50 bg-cpr-panel p-0 text-inherit xl:aspect-auto xl:min-h-64 hover:border-cpr-glow focus-visible:border-cpr-glow focus-visible:outline-none"
                 >
-                    {character.portraitUrl ? (
+                    {sheet.portraitUrl ? (
                         <img
-                            src={character.portraitUrl}
+                            src={sheet.portraitUrl}
                             alt={sheet.name ? `Ritratto di ${sheet.name}` : "Ritratto del personaggio"}
                             className="absolute inset-0 size-full object-cover object-top"
                         />
@@ -84,8 +84,8 @@ const SheetHeader = () => {
 
                     <InlineTextField
                         label="Nome giocatore"
-                        value={character.playerName}
-                        onChange={(playerName) => patchCharacter({playerName})}
+                        value={sheet.playerName}
+                        onChange={(playerName) => update((s) => ({...s, playerName}))}
                     />
 
                     <InlineTextField
@@ -245,9 +245,9 @@ const HeaderModalView = ({kind, onClose}: {kind: HeaderModal; onClose: () => voi
         case "portrait":
             return (
                 <Modal title="Ritratto" onClose={onClose}>
-                    {character.portraitUrl && (
+                    {sheet.portraitUrl && (
                         <img
-                            src={character.portraitUrl}
+                            src={sheet.portraitUrl}
                             alt="Anteprima del ritratto"
                             className="max-h-72 w-full border border-ui-overlay-line object-cover object-top"
                         />
@@ -255,9 +255,9 @@ const HeaderModalView = ({kind, onClose}: {kind: HeaderModal; onClose: () => voi
 
                     <TextField
                         label="URL ritratto"
-                        value={character.portraitUrl}
+                        value={sheet.portraitUrl}
                         placeholder="https://..."
-                        onChange={(portraitUrl) => patchCharacter({portraitUrl})}
+                        onChange={(portraitUrl) => update((s) => ({...s, portraitUrl}))}
                     />
                 </Modal>
             );
@@ -292,8 +292,8 @@ const HeaderModalView = ({kind, onClose}: {kind: HeaderModal; onClose: () => voi
 
                         <TextField
                             label="Nome giocatore"
-                            value={character.playerName}
-                            onChange={(playerName) => patchCharacter({playerName})}
+                            value={sheet.playerName}
+                            onChange={(playerName) => update((s) => ({...s, playerName}))}
                         />
 
                         <TextField

@@ -4,6 +4,8 @@ export interface BaseSheet<TSystem extends string = string, TInfo = unknown> {
     gameSystem: TSystem;
     schemaVersion: number;
     name: string;
+    playerName: string;
+    portraitUrl: string;
     createdAt: string;
     lastUpdateAt: string;
     sheetInfo: TInfo; // game specific data

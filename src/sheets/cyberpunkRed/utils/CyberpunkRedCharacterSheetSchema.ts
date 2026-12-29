@@ -142,7 +142,6 @@ export type Skills = Record<SkillKey, SkillValue>;
 
 // #region Character and health
 export interface CharacterInfo {
-    playerName: string;
     alias: string;
     role: string;
     roleAbility: {name: string; rank: number};
@@ -152,7 +151,6 @@ export interface CharacterInfo {
     };
     improvementPoints: number;
     notes: string;
-    portraitUrl: string;
 }
 
 export interface Health {

@@ -57,14 +57,12 @@ export const createEmptySheet = (): Sheet => {
 
     return withDerivedSkills(createBaseSheet("cyberpunk-red", {
         character: {
-            playerName: "",
             alias: "",
             role: "",
             roleAbility: {name: "", rank: 0},
             reputation: {points: 0, reasons: ""},
             improvementPoints: 0,
             notes: "",
-            portraitUrl: "",
         },
         stats: {int: 0, ref: 0, dex: 0, tech: 0, cool: 0, will: 0, luck: 0, move: 0, body: 0, emp: 0},
         statsBoost: {},

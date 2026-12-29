@@ -12,6 +12,8 @@ export const createBaseSheet = <TSystem extends string, TInfo>(
         gameSystem,
         schemaVersion: 1,
         name: "",
+        playerName: "",
+        portraitUrl: "",
         createdAt: now,
         lastUpdateAt: now,
         sheetInfo,
