@@ -8,27 +8,28 @@ import {TextField} from "@/components/common/fields/EditableField";
 import Tile from "@/components/common/elements/Tile";
 import type {LabeledField} from "@/types/sheet";
 import type {Background, Enemy, Relation} from "@/sheets/cyberpunkRed/utils/CyberpunkRedCharacterSheetSchema";
-import {useSheet} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetContext";
+import {useCyberpunkRedSheet} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetContext";
 import {removeAt, replaceAt} from "@/utils/list";
 import {DynamicFieldsSection, FieldsSection} from "@/components/common/fields/FieldsSection";
 
+// #region Config
 type TextKey = keyof Pick<
     Background,
-    | "originCulture" 
-    | "personality" 
-    | "clothingStyle" 
+    | "originCulture"
+    | "personality"
+    | "clothingStyle"
     | "hairstyle"
-    | "valuesMost" 
-    | "providesForOthers" 
-    | "personCaresMost" 
+    | "valuesMost"
+    | "providesForOthers"
+    | "personCaresMost"
     | "objectCaresMost"
-    | "familyBackground" 
-    | "childhood" 
-    | "familyCrisis" 
+    | "familyBackground"
+    | "childhood"
+    | "familyCrisis"
     | "lifeGoal"
-    | "housing" 
-    | "rent" 
-    | "lifestyle" 
+    | "housing"
+    | "rent"
+    | "lifestyle"
     | "description"
 >;
 
@@ -44,7 +45,7 @@ interface TextSection {
 
 const HALF_WIDTH = "md:col-span-2 xl:col-span-2";
 
-// Le sezioni di testo del mosaico: la card mostra l'anteprima, il modale tutto il contenuto
+// Text sections of the grid: cards show a preview, modals the full text
 const TEXT_SECTIONS: TextSection[] = [
     {
         title: "Identità",
@@ -94,35 +95,39 @@ const TEXT_SECTIONS: TextSection[] = [
     },
 ];
 
-// Anteprima di una relazione: nome come titolo, legame a destra del nome, dettaglio sotto
+// Card preview of a friend or love story
 const relationEntry = (relation: Relation): EntryItem => ({
     title: relation.name,
     meta: relation.bond,
     preview: relation.details,
 });
 
-// Una colonna per campo; sotto sm ogni riga diventa una card con le etichette
+// One column per enemy field; below sm each row becomes a labeled card
 const ENEMY_COLUMNS = "minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1.3fr)";
 
+// Entry currently open in a modal
 type OpenEntry = {kind: RelationKey; index: number} | {kind: "enemy"; index: number} | null;
+// #endregion
 
+// #region Panel
+// Background tab: role fields, relations, enemies and text sections
 const BackgroundPanel = () => {
-    const {sheet, update} = useSheet();
-    const {background} = sheet;
+    const {sheet, updateInfo} = useCyberpunkRedSheet();
+    const {background} = sheet.sheetInfo;
     const [openEntry, setOpenEntry] = useState<OpenEntry>(null);
 
-    const setRoleFields = (roleBackground: LabeledField[]) => update(
+    const setRoleFields = (roleBackground: LabeledField[]) => updateInfo(
         (s) => ({...s, background: {...s.background, roleBackground}})
     );
 
     const addRelation = (kind: RelationKey) => {
         const list = background[kind];
-        update((s) => ({...s, background: {...s.background, [kind]: [...list, {name: "", bond: "", details: ""}]}}));
+        updateInfo((s) => ({...s, background: {...s.background, [kind]: [...list, {name: "", bond: "", details: ""}]}}));
         setOpenEntry({kind, index: list.length});
     };
 
     const addEnemy = () => {
-        update((s) => ({
+        updateInfo((s) => ({
             ...s,
             background: {...s.background, enemies: [...s.background.enemies, {who: "", why: "", canTrigger: "", whatHappens: ""}]},
         }));
@@ -132,9 +137,9 @@ const BackgroundPanel = () => {
 
     return (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-            <DynamicFieldsSection 
-                title="Background di ruolo" 
-                fields={background.roleBackground} 
+            <DynamicFieldsSection
+                title="Background di ruolo"
+                fields={background.roleBackground}
                 onChange={setRoleFields}
                 className="border-[3px] md:col-span-2 xl:col-span-4"
             />
@@ -181,7 +186,7 @@ const BackgroundPanel = () => {
                     fields={section.fields.map(({key, label}) => ({
                         label,
                         value: background[key],
-                        onChange: (value) => update((s) => ({...s, background: {...s.background, [key]: value}})),
+                        onChange: (value) => updateInfo((s) => ({...s, background: {...s.background, [key]: value}})),
                     }))}
                 />
             ))}
@@ -197,14 +202,16 @@ const BackgroundPanel = () => {
     );
 };
 export default BackgroundPanel;
+// #endregion
 
-// Modale di amico o storia d'amore: nome, legame e dettaglio
+// #region Modals
+// Friend or love story
 const RelationModal = ({kind, index, onClose}: {kind: RelationKey; index: number; onClose: () => void}) => {
-    const {sheet, update} = useSheet();
-    const relation = sheet.background[kind][index];
+    const {sheet, updateInfo} = useCyberpunkRedSheet();
+    const relation = sheet.sheetInfo.background[kind][index];
     if (!relation) return null;
 
-    const patch = (values: Partial<Relation>) => update((s) => ({
+    const patch = (values: Partial<Relation>) => updateInfo((s) => ({
         ...s,
         background: {
             ...s.background,
@@ -213,7 +220,7 @@ const RelationModal = ({kind, index, onClose}: {kind: RelationKey; index: number
     }));
 
     const remove = () => {
-        update((s) => ({...s, background: {...s.background, [kind]: removeAt(s.background[kind], index)}}));
+        updateInfo((s) => ({...s, background: {...s.background, [kind]: removeAt(s.background[kind], index)}}));
         onClose();
     };
 
@@ -225,9 +232,9 @@ const RelationModal = ({kind, index, onClose}: {kind: RelationKey; index: number
             onClose={onClose}
             footer={<DeleteButton label="Elimina" onClick={remove}/>}
         >
-            <TextField 
-                label="Nome" 
-                value={relation.name} 
+            <TextField
+                label="Nome"
+                value={relation.name}
                 onChange={(name) => patch({name})}
             />
 
@@ -238,22 +245,23 @@ const RelationModal = ({kind, index, onClose}: {kind: RelationKey; index: number
                 onChange={(bond) => patch({bond})}
             />
 
-            <TextField 
-                label="Dettaglio" 
-                value={relation.details} 
-                multiline 
+            <TextField
+                label="Dettaglio"
+                value={relation.details}
+                multiline
                 onChange={(details) => patch({details})}
             />
         </Modal>
     );
 };
 
+// Enemy
 const EnemyModal = ({index, onClose}: {index: number; onClose: () => void}) => {
-    const {sheet, update} = useSheet();
-    const enemy = sheet.background.enemies[index];
+    const {sheet, updateInfo} = useCyberpunkRedSheet();
+    const enemy = sheet.sheetInfo.background.enemies[index];
 
     const patch = (values: Partial<Enemy>) =>
-        update((s) => ({
+        updateInfo((s) => ({
             ...s,
             background: {
                 ...s.background,
@@ -262,7 +270,7 @@ const EnemyModal = ({index, onClose}: {index: number; onClose: () => void}) => {
         }));
 
     const remove = () => {
-        update((s) => ({...s, background: {...s.background, enemies: removeAt(s.background.enemies, index)}}));
+        updateInfo((s) => ({...s, background: {...s.background, enemies: removeAt(s.background.enemies, index)}}));
         onClose();
     };
 
@@ -272,32 +280,33 @@ const EnemyModal = ({index, onClose}: {index: number; onClose: () => void}) => {
             onClose={onClose}
             footer={<DeleteButton label="Elimina nemico" onClick={remove}/>}
         >
-            <TextField 
-                label="Chi?" 
-                value={enemy.who} 
+            <TextField
+                label="Chi?"
+                value={enemy.who}
                 onChange={(who) => patch({who})}
             />
 
-            <TextField 
-                label="Perché?" 
-                value={enemy.why} 
-                multiline 
+            <TextField
+                label="Perché?"
+                value={enemy.why}
+                multiline
                 onChange={(why) => patch({why})}
             />
 
-            <TextField 
-                label="Cosa può scatenarti contro?" 
-                value={enemy.canTrigger} 
-                multiline 
+            <TextField
+                label="Cosa può scatenarti contro?"
+                value={enemy.canTrigger}
+                multiline
                 onChange={(canTrigger) => patch({canTrigger})}
             />
 
-            <TextField 
-                label="Cosa accadrà?" 
-                value={enemy.whatHappens} 
-                multiline 
+            <TextField
+                label="Cosa accadrà?"
+                value={enemy.whatHappens}
+                multiline
                 onChange={(whatHappens) => patch({whatHappens})}
             />
         </Modal>
     );
 };
+// #endregion

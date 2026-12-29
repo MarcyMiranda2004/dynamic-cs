@@ -1,3 +1,4 @@
+/* Tiles */
 @utility dcs-tile {
   --tile-accent: color-mix(in srgb, var(--dcs-primary) 55%, transparent);
   position: relative;
@@ -54,6 +55,7 @@
   }
 }
 
+/* Buttons */
 @utility dcs-btn {
   display: inline-flex;
   align-items: center;
@@ -137,6 +139,7 @@
   }
 }
 
+/* Chips and labels */
 @utility dcs-chip {
   display: inline-flex;
   align-items: center;
@@ -221,6 +224,7 @@
   color: color-mix(in srgb, var(--text) 70%, transparent);
 }
 
+/* Text styles */
 @utility dcs-eyebrow {
   font-size: 0.7rem;
   font-weight: 700;
@@ -236,6 +240,7 @@
   line-height: 1;
 }
 
+/* Inputs */
 @utility dcs-field {
   display: flex;
   align-items: center;

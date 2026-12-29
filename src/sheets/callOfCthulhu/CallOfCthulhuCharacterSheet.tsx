@@ -1,10 +1,14 @@
+import SheetProvider from "@/sheets/common/SheetProvider";
+import {createEmptyCallOfCthulhuSheet, CallOfCthulhuSheetContext} from "@/sheets/callOfCthulhu/utils/callOfCthulhuSheetContext";
 
+// Placeholder: sheet UI not built yet
 const CallOfCthulhuCharacterSheet = () => {
-
     return (
-        <div>
+        <SheetProvider context={CallOfCthulhuSheetContext} createSheet={createEmptyCallOfCthulhuSheet}>
+            <div>
 
-        </div>
+            </div>
+        </SheetProvider>
     );
 };
 export default CallOfCthulhuCharacterSheet;

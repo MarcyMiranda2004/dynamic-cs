@@ -12,6 +12,7 @@ export type BodyZoneId =
     | "right-leg"
     | "left-leg";
 
+// Clickable silhouette zones and the cyberware category each one opens
 export const BODY_ZONES: {id: BodyZoneId; label: string; key: CyberwareKey}[] = [
     {id: "brain", label: "Cervello · Collegamento neurale", key: "neuralLink"},
     {id: "torso", label: "Torso · Impianti interni", key: "internalImplants"},

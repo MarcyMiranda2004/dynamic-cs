@@ -1,4 +1,4 @@
-/* #region Generico */
+/* Shared */
 @utility scrollbar-ui {
   &::-webkit-scrollbar {
     @apply h-2 w-2 size-1 bg-transparent;
@@ -21,9 +21,8 @@
     scrollbar-color: var(--color-ui-accent) transparent;
   }
 }
-/* #endregion */
 
-/* #region Scheda Cyberpunk Red: barra squadrata da terminale */
+/* Cyberpunk Red: square terminal scrollbar */
 @utility scrollbar-cpr {
   &::-webkit-scrollbar {
     @apply h-2.5 w-2.5 bg-cpr-track;
@@ -57,10 +56,8 @@
     scrollbar-color: var(--color-cpr-thumb) var(--color-cpr-track);
   }
 }
-/* #endregion */
 
-/* #region Scheda Cyberpunk Red: barra della pagina mentre la scheda è aperta */
+/* Cyberpunk Red: page scrollbar while the sheet is open */
 html:has(.cpr-sheet) {
   @apply scrollbar-cpr;
 }
-/* #endregion */

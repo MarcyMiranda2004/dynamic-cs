@@ -17,11 +17,10 @@ interface ModalProps {
 const Modal = ({title, onClose, children, footer, viewKey, wide = false}: ModalProps) => {
     const [closing, setClosing] = useState(false);
     const panelRef = useRef<HTMLDivElement>(null);
-    // Il tema è una classe CSS: le decorazioni del modale stanno in quel file, sotto la classe del tema
     const theme = useUiTheme();
 
     const onCloseRef = useRef(onClose);
-    
+
     useEffect(() => {
         onCloseRef.current = onClose
     });
@@ -48,7 +47,7 @@ const Modal = ({title, onClose, children, footer, viewKey, wide = false}: ModalP
     }, [requestClose]);
 
     return createPortal(
-        // Il modale sta in document.body, fuori dalla scheda: riceve colori e stile dal tema tramite il contesto
+        // Portal to body is outside the sheet, so the theme class is applied again
         <div
             className={`${theme} fixed inset-0 z-50 grid place-items-center bg-ui-scrim p-4 ${closing ? 'animate-fade-out' : 'animate-fade-in'}`}
             onMouseDown={(event) => {

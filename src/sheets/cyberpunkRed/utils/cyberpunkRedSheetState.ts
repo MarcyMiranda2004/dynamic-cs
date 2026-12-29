@@ -1,4 +1,5 @@
 import type {LabeledField} from "@/types/sheet";
+import {createBaseSheet} from "@/sheets/common/createBaseSheet";
 import {createEmptyCells} from "@/sheets/cyberpunkRed/utils/cyberpunkRedCyberware";
 import {
     SKILL_DEFS,
@@ -9,7 +10,8 @@ import {
 
 export type Sheet = CyberpunkRedCharacterSheetSchema;
 
-// Campi di default del background di ruolo: l'utente può aggiungerne altri
+// #region Default fields
+// Starting role background and fashion fields; the user can add more
 export const DEFAULT_ROLE_FIELDS: LabeledField[] = [
     {label: "Tipo", value: ""},
     {label: "Partner", value: ""},
@@ -19,7 +21,6 @@ export const DEFAULT_ROLE_FIELDS: LabeledField[] = [
     {label: "Chi mi ha preso di mira", value: ""},
 ];
 
-// Campi di default della moda: l'utente può aggiungerne altri
 export const DEFAULT_FASHION_FIELDS: LabeledField[] = [
     {label: "Sopra", value: ""},
     {label: "Sotto", value: ""},
@@ -29,36 +30,35 @@ export const DEFAULT_FASHION_FIELDS: LabeledField[] = [
     {label: "Gioielli", value: ""},
     {label: "Altri accessori", value: ""},
 ];
+// #endregion
 
-// STAT e BASE delle abilità dipendono dalle statistiche: vanno ricalcolate a ogni modifica
+// #region Derived values
+// Skill stat and base depend on stats, so recompute them on every change
 export const withDerivedSkills = (sheet: Sheet): Sheet => {
+    const {sheetInfo} = sheet;
     const skills = Object.fromEntries(
         (Object.keys(SKILL_DEFS) as SkillKey[]).map((key) => {
-            const current = sheet.skills[key];
-            const stat = sheet.stats[SKILL_DEFS[key].stat];
+            const current = sheetInfo.skills[key];
+            const stat = sheetInfo.stats[SKILL_DEFS[key].stat];
             return [key, {...current, stat, base: current.level + stat}];
         })
     ) as Skills;
 
-    return {...sheet, skills};
+    return {...sheet, sheetInfo: {...sheetInfo, skills}};
 };
+// #endregion
+
+// #region Empty sheet
 
 export const createEmptySheet = (): Sheet => {
-    const now = new Date().toISOString();
     const skills = Object.fromEntries(
         (Object.keys(SKILL_DEFS) as SkillKey[]).map((key) => [key, {level: 0, stat: 0, base: 0}])
     ) as Skills;
 
-    return withDerivedSkills({
-        version: 1,
-        id: crypto.randomUUID(),
-        gameSystem: "Cyberpunk Red",
-        createdAt: now,
-        lastUpdateAt: now,
+    return withDerivedSkills(createBaseSheet("cyberpunk-red", {
         character: {
             playerName: "",
             alias: "",
-            tag: "",
             role: "",
             roleAbility: {name: "", rank: 0},
             reputation: {points: 0, reasons: ""},
@@ -112,7 +112,6 @@ export const createEmptySheet = (): Sheet => {
             physicalDescription: "",
         },
         equipment: {items: [], money: 0},
-        // Ogni categoria parte con gli slot previsti dalle regole; l'utente può aggiungerne altri
         cyberware: {
             cyberAudioSystem: {installed: false, cells: createEmptyCells("cyberAudioSystem")},
             rightCyberEye: {installed: false, cells: createEmptyCells("rightCyberEye")},
@@ -127,9 +126,10 @@ export const createEmptySheet = (): Sheet => {
             fashionware: {cells: createEmptyCells("fashionware")},
             borgware: {cells: createEmptyCells("borgware")},
         },
-        // Il Cyberdeck base ha 7 slot; l'utente può aggiungerne altri
+        // Base cyberdeck has 7 slots
         netrunner: {
             deck: Array.from({length: 7}, (_, index) => ({slot: index + 1, program: null})),
         },
-    });
+    }));
 };
+// #endregion

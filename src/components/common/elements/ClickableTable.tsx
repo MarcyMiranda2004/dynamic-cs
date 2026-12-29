@@ -16,7 +16,7 @@ interface ClickableTableProps<T> {
     hideHeader?: boolean;
 };
 
-// Tabella a righe cliccabili: una riga per elemento, un click apre il dettaglio. Su schermi stretti ogni riga diventa una card
+// Table with clickable rows; rows become cards on narrow screens
 function ClickableTable<T>({columns, rows, onOpen, emptyLabel, widths, hideHeader = false}: ClickableTableProps<T>) {
     const cols = widths ?? `repeat(${columns.length}, minmax(0, 1fr))`;
 

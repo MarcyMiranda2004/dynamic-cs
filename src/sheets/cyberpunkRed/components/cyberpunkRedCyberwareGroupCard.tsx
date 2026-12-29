@@ -3,7 +3,7 @@ import {CheckIcon} from "lucide-react";
 import {layoutCells, type CyberwareGroup} from "@/sheets/cyberpunkRed/utils/cyberpunkRedCyberware";
 import {CYBERWARE_LABELS} from "@/sheets/cyberpunkRed/utils/cyberpunkRedCyberwareLabels";
 
-// Contatore degli slot: usati/totali e, in ambra, quanti sono stati aggiunti oltre a quelli delle regole
+// Slot counter: used/total, plus the slots added beyond the rules
 export const SlotCount = ({group}: {group: CyberwareGroup}) => {
     if (group.locked || group.total === 0) return null;
     const extra = group.total - group.base;
@@ -29,7 +29,7 @@ interface CyberwareGroupCardProps {
     onHover: (hovered: boolean) => void;
 }
 
-// Gruppo-tabella dei cyberware
+// Category card: square cells in compact mode, mini list otherwise
 const CyberwareGroupCard = ({group, compact, side, row, highlighted, onOpen, onOpenItem, onHover}: CyberwareGroupCardProps) => {
     const label = CYBERWARE_LABELS[group.key];
     const slots = layoutCells(group.cells, group.base);
@@ -64,7 +64,7 @@ const CyberwareGroupCard = ({group, compact, side, row, highlighted, onOpen, onO
                     {slots.map(({index, item, span, extra}) => {
                         const className = `cw-cell${item ? " cw-cell--on" : ""}${extra ? " cw-cell--extra" : ""}`;
                         const style = {"--span": span} as CSSProperties;
-                        
+
                         if (!item) return <i key={index} className={className} style={style} title="Slot libero"/>;
 
                         const name = item.name || "Senza nome";

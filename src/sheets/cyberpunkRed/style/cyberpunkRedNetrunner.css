@@ -1,3 +1,4 @@
+/* Netrunner deck: program slots drawn as memory chips */
 .chip {
     --chip-cut: 0.7778rem;
     --chip-edge: var(--color-cpr-red, #d7262e);
@@ -24,7 +25,7 @@
     transition: background 0.2s;
 }
 
-/* Il bordo è il fondo del chip visibile attorno al corpo: al passaggio o al focus si accende */
+/* The edge is the chip background around the body; it lights up on hover and focus */
 .chip:hover,
 .chip:focus-visible {
     --chip-edge: var(--color-cpr-glow, #ff5a60);
@@ -54,7 +55,7 @@
     padding: 0 0.75rem 0.625rem;
 }
 
-/* Targhetta metallica in cima al chip: numero di slot a sinistra, classe a destra */
+/* Top plate: slot number on the left, class on the right */
 .chip-plate {
     display: flex;
     align-items: center;
@@ -83,7 +84,7 @@
     opacity: 0.35;
 }
 
-/* Pin di contatto sul lato lungo, come il connettore degli shard */
+/* Contact pins */
 .chip-pins {
     border-left: 1px solid var(--neutral-glint);
     background:
@@ -91,7 +92,7 @@
         #130d0f;
 }
 
-/* --- Chip installato --- */
+/* Installed chip */
 .chip--on .chip-inner {
     background:
         repeating-linear-gradient(0deg, var(--neutral-scan) 0 1px, transparent 1px 3px),
@@ -122,7 +123,7 @@
     border: 1px solid rgb(26 18 20 / 0.55);
 }
 
-/* --- Presa vuota: stessa sagoma, corpo vuoto e pin spenti; segue il colore della pagina --- */
+/* Empty slot: same shape, follows the page colors */
 .chip--empty {
     --chip-edge: color-mix(in srgb, var(--color-cpr-red, #d7262e) 45%, transparent);
     --chip-pin: color-mix(in srgb, currentColor 28%, transparent);

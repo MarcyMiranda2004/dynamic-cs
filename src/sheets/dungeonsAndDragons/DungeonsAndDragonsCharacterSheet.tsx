@@ -1,10 +1,14 @@
+import SheetProvider from "@/sheets/common/SheetProvider";
+import {createEmptyDungeonsAndDragonsSheet, DungeonsAndDragonsSheetContext} from "@/sheets/dungeonsAndDragons/utils/dungeonsAndDragonsSheetContext";
 
+// Placeholder: sheet UI not built yet
 const DungeonsAndDragonsCharacterSheet = () => {
-
     return (
-        <div>
+        <SheetProvider context={DungeonsAndDragonsSheetContext} createSheet={createEmptyDungeonsAndDragonsSheet}>
+            <div>
 
-        </div>
+            </div>
+        </SheetProvider>
     );
 };
 export default DungeonsAndDragonsCharacterSheet;

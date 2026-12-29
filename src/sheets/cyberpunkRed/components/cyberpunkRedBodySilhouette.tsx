@@ -1,15 +1,16 @@
 import type {KeyboardEvent} from "react";
 import {BODY_PATH, BODY_VIEWBOX} from "@/sheets/cyberpunkRed/utils/cyberpunkRedBodyOutline";
 import {getCyberwareGroup, type CyberwareKey} from "@/sheets/cyberpunkRed/utils/cyberpunkRedCyberware";
-import {useSheet} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetContext";
+import {useCyberpunkRedSheet} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetContext";
 import {BODY_ZONES, type BodyZoneId} from "@/sheets/cyberpunkRed/utils/cyberpunkRedBodyZones";
 
-// Asse di simmetria della figura (x del centro del corpo nel viewBox 329 × 758)
+// #region Geometry
+// Symmetry axis: body center x in the 329 × 758 viewBox
 const MIRROR_X = 331.1;
 
 type Point = [number, number];
 
-// Bordo di braccio e gamba di destra del personaggio (lato sinistro dell'immagine), ricavato dalla silhouette
+// Character's right arm and leg (left side of the image), traced from the silhouette
 const RIGHT_ARM: Point[] = [
     [82, 100], [50, 100], [105, 100], [100, 205], [100, 200], [100, 300], [100, 300], [80, 360], [80, 350],
     [80, 380], [80, 380], [80, 370], [65, 360], [90, 400], [80, 500], [40, 500], [20, 500], [0, 400],
@@ -29,7 +30,7 @@ const mirror = (points: Point[]): Point[] => points.map(([x, y]) => [MIRROR_X - 
 const TORSO: Point[] = [...TORSO_LEFT, ...mirror(TORSO_LEFT).reverse()];
 const toPoints = (points: Point[]) => points.map(([x, y]) => `${x},${y}`).join(" ");
 
-// Forme non poligonali: cervello, orecchie e occhi
+// Round shapes: brain, ears and eyes
 const BRAIN = {cx: 165.5, cy: 28, rx: 20, ry: 10};
 const EAR_RIGHT = {cx: 128, cy: 72, rx: 12, ry: 15};
 const EYE_RIGHT = {cx: 151, cy: 58, r: 7};
@@ -39,8 +40,9 @@ const mirrorX = (shape: {cx: number}) => ({...shape, cx: MIRROR_X - shape.cx});
 const CLIP_ID = "cpr-body-clip";
 const GLASS_ID = "cpr-body-glass";
 
-// Il path è in unità 10× con asse Y invertito: stessa trasformazione per la figura e per il ritaglio
+// Path uses 10× units and a flipped Y axis; shared by the figure and the clip
 const BODY_TRANSFORM = "translate(0,758) scale(0.1,-0.1)";
+// #endregion
 
 interface BodySilhouetteProps {
     selected: CyberwareKey | null;
@@ -49,22 +51,23 @@ interface BodySilhouetteProps {
     onHover: (key: CyberwareKey | null) => void;
 }
 
+// Clickable body: each zone selects a cyberware category
 const BodySilhouette = ({selected, hovered, onSelect, onHover}: BodySilhouetteProps) => {
-    const {sheet} = useSheet();
+    const {sheet} = useCyberpunkRedSheet();
 
     const zoneKey = (zone: BodyZoneId) => BODY_ZONES.find((z) => z.id === zone)!.key;
     const label = (zone: BodyZoneId) => BODY_ZONES.find((z) => z.id === zone)?.label ?? zone;
 
-    // La zona è piena se la sua categoria ha il componente base installato o almeno un impianto
+    // A zone is filled if its base component is installed or it holds an implant
     const hasCyberware = (key: CyberwareKey) => {
-        const group = getCyberwareGroup(sheet.cyberware, key);
+        const group = getCyberwareGroup(sheet.sheetInfo.cyberware, key);
         return (group.needsBase && group.installed) || group.used > 0;
     };
 
-    // Proprietà comuni a ogni zona: accessibilità, stato e interazione. Si seleziona la categoria intera.
+    // Props shared by all zones: accessibility, state and events
     const zoneProps = (zone: BodyZoneId) => {
         const key = zoneKey(zone);
-        
+
         return {
             className: "cw-zone",
             role: "button" as const,
@@ -101,14 +104,14 @@ const BodySilhouette = ({selected, hovered, onSelect, onHover}: BodySilhouettePr
                 </clipPath>
             </defs>
 
-            {/* Il corpo resta sempre acceso: l'attenuazione riguarda solo le zone */}
+            {/* The body stays lit, only the zones dim */}
             <path d={BODY_PATH} transform={BODY_TRANSFORM} className="cw-outline" fill={`url(#${GLASS_ID})`}/>
 
             <polygon points={toPoints(TORSO)} {...zoneProps("torso")}>
                 <title>{label("torso")}</title>
             </polygon>
 
-            {/* Arti: il lato sinistro dell'immagine è il braccio e la gamba destri del personaggio */}
+            {/* Limbs */}
             <polygon points={toPoints(RIGHT_ARM)} {...zoneProps("right-arm")}>
                 <title>{label("right-arm")}</title>
             </polygon>
@@ -125,7 +128,7 @@ const BodySilhouette = ({selected, hovered, onSelect, onHover}: BodySilhouettePr
                 <title>{label("left-leg")}</title>
             </polygon>
 
-            {/* Testa: cervello, orecchie e occhi sopra il resto, così il click sull'occhio vince su quello sulla calotta */}
+            {/* Head: drawn last, so an eye click wins over the zones below */}
             <ellipse {...BRAIN} {...zoneProps("brain")}>
                 <title>{label("brain")}</title>
             </ellipse>

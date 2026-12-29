@@ -1,7 +1,7 @@
 import {useState, type ChangeEvent} from 'react'
 
 export const useNumberDraft = (value: number, onChange: (value: number) => void) => {
-    // null = non in modifica: il campo mostra il valore salvato
+    // Raw text while focused, so the field can be empty; null shows the saved value
     const [draft, setDraft] = useState<string | null>(null);
 
     return {

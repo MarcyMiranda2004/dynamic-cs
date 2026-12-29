@@ -24,7 +24,7 @@ interface FieldsSectionProps {
     clampClassName?: string;
 }
 
-// Campi fissi: etichetta e valore sono sempre gli stessi
+// Fixed fields: only the values change
 export const FieldsSection = ({title, fields, className, columnsClassName = "sm:grid-cols-2", clampClassName}: FieldsSectionProps) => {
     const [editingAll, setEditingAll] = useState(false);
 
@@ -61,7 +61,7 @@ interface DynamicFieldsSectionProps {
 
 type OpenState = {kind: "all"} | {kind: "field"; index: number} | null;
 
-// Campi estendibili (background di ruolo, moda): si possono aggiungere, rinominare e togliere
+// Dynamic fields: can be added, renamed and removed
 export const DynamicFieldsSection = ({title, fields, onChange, className, columnsClassName = "sm:grid-cols-2 xl:grid-cols-3"}: DynamicFieldsSectionProps) => {
     const [open, setOpen] = useState<OpenState>(null);
 

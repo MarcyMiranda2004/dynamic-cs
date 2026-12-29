@@ -1,27 +1,26 @@
 // #region Cyberware
 export interface CyberwareItem {
     name: string;
-    date: string;         // Data
-    description: string;  // Info varie mostrate nel dettaglio
-    span: number;         // Slot occupati: 1 di base, alcuni impianti ne richiedono 2 o più
-    image?: string;       // URL immagine opzionale: nei quadratini della modalità compatta sostituisce la lettera
+    date: string;
+    description: string; // shown in the detail view
+    span: number; // slots taken
+    image?: string; // URL, replaces the letter in compact mode
 }
 
-// Uno slot: libero (null) oppure occupato da un impianto, che può estendersi su più slot
+// Empty (null) or an implant, which can span several slots
 export type CyberwareCell = CyberwareItem | null;
 
-// Categoria con componente base (es. Cyberocchio): la casella indica l'installazione e, finché manca, gli slot sono bloccati
+// Category needing a base component (e.g. Cybereye): slots stay locked until it is installed
 export interface CyberwareSlot {
     installed: boolean;
     cells: CyberwareCell[];
 }
 
-// Categorie senza componente base (Impianti, Fashionware, Borgware)
+// Category with no base component
 export interface CyberwareCategory {
     cells: CyberwareCell[];
 }
 
-// Chiavi delle categorie con componente base (la casella di installazione)
 export const CYBERWARE_SLOT_KEYS = [
     "cyberAudioSystem",
     "rightCyberEye",
@@ -34,7 +33,6 @@ export const CYBERWARE_SLOT_KEYS = [
 ] as const;
 export type CyberwareSlotKey = (typeof CYBERWARE_SLOT_KEYS)[number];
 
-// Chiavi delle categorie senza componente base
 export const CYBERWARE_CATEGORY_KEYS = [
     "internalImplants",
     "externalImplants",
@@ -46,21 +44,21 @@ export type CyberwareCategoryKey = (typeof CYBERWARE_CATEGORY_KEYS)[number];
 export type CyberwareKey = CyberwareSlotKey | CyberwareCategoryKey;
 
 export interface CyberwareSection {
-    cyberAudioSystem: CyberwareSlot;       // Sistema Cyberudito
-    rightCyberEye: CyberwareSlot;          // Cyberocchio Dx
-    leftCyberEye: CyberwareSlot;           // Cyberocchio Sx
-    neuralLink: CyberwareSlot;             // Collegamento Neurale
-    rightCyberArm: CyberwareSlot;          // Cyberbraccio Dx
-    leftCyberArm: CyberwareSlot;           // Cyberbraccio Sx
-    rightCyberLeg: CyberwareSlot;          // Cybergamba Dx
-    leftCyberLeg: CyberwareSlot;           // Cybergamba Sx
-    internalImplants: CyberwareCategory;   // Impianti Interni
-    externalImplants: CyberwareCategory;   // Impianti Esterni
-    fashionware: CyberwareCategory;        // Fashionware
-    borgware: CyberwareCategory;           // Borgware
+    cyberAudioSystem: CyberwareSlot;
+    rightCyberEye: CyberwareSlot;
+    leftCyberEye: CyberwareSlot;
+    neuralLink: CyberwareSlot;
+    rightCyberArm: CyberwareSlot;
+    leftCyberArm: CyberwareSlot;
+    rightCyberLeg: CyberwareSlot;
+    leftCyberLeg: CyberwareSlot;
+    internalImplants: CyberwareCategory;
+    externalImplants: CyberwareCategory;
+    fashionware: CyberwareCategory;
+    borgware: CyberwareCategory;
 }
 
-// Slot previsti dalle regole per ogni categoria; l'utente può aggiungerne altri. La Borgware non ne ha di fissi.
+// Slots given by the rules; the user can add more
 export const CYBERWARE_BASE_SLOTS: Record<CyberwareKey, number> = {
     cyberAudioSystem: 3,
     rightCyberEye: 3,
@@ -76,11 +74,11 @@ export const CYBERWARE_BASE_SLOTS: Record<CyberwareKey, number> = {
     borgware: 0,
 };
 
-// Un singolo impianto non può occupare più slot di quanti ne abbia la categoria più grande
+// Largest span a single implant can take
 export const MAX_ITEM_SPAN = 7;
 // #endregion
 
-// #region Helper
+// #region Helpers
 export const hasBaseComponent = (key: CyberwareKey): key is CyberwareSlotKey =>
     (CYBERWARE_SLOT_KEYS as readonly CyberwareKey[]).includes(key);
 
@@ -89,16 +87,16 @@ export const createEmptyCells = (key: CyberwareKey): CyberwareCell[] =>
 
 export const createBlankItem = (): CyberwareItem => ({name: "", date: "", description: "", span: 1});
 
-// Riepilogo di una categoria: le sue celle e quanti slot sono previsti, usati e bloccati
+// Summary of one category
 export interface CyberwareGroup {
     key: CyberwareKey;
     base: number;
     cells: CyberwareCell[];
-    needsBase: boolean;   // ha il componente base da installare
-    installed: boolean;   // sempre vero per le categorie senza componente base
-    locked: boolean;      // componente base mancante: slot bloccati
-    total: number;        // slot totali, base più extra
-    used: number;         // slot occupati da impianti
+    needsBase: boolean; // has a base component
+    installed: boolean; // always true without a base component
+    locked: boolean; // base component missing
+    total: number; // base plus extra slots
+    used: number; // slots taken by implants
 }
 
 export const getCyberwareGroup = (cyberware: CyberwareSection, key: CyberwareKey): CyberwareGroup => {
@@ -118,7 +116,7 @@ export const getCyberwareGroup = (cyberware: CyberwareSection, key: CyberwareKey
     };
 };
 
-// Una cella con la posizione degli slot che occupa (numerati da 1) e se è oltre quelli previsti dalle regole
+// A cell with its position; `start` is 1-based, `extra` means beyond the rule slots
 export interface CyberwareSlotView {
     index: number;
     item: CyberwareItem | null;
@@ -137,14 +135,14 @@ export const layoutCells = (cells: CyberwareCell[], base: number): CyberwareSlot
     });
 };
 
-// Svuotare un impianto da più slot libera tutti i suoi slot, non ne lascia uno solo
+// Removing an implant frees all the slots it covered
 export const clearItem = (cells: CyberwareCell[], index: number): CyberwareCell[] => {
     const span = cells[index]?.span ?? 1;
     return [...cells.slice(0, index), ...Array.from({length: span}, () => null), ...cells.slice(index + 1)];
 };
 
-// Cambia gli slot occupati da un impianto. Allargarlo consuma prima gli slot liberi dopo di lui, poi quelli prima;
-// se non bastano, gli slot totali aumentano. Restringerlo restituisce gli slot liberati. Il nuovo indice può cambiare.
+// Growing takes free slots after the implant, then before it, then adds new ones.
+// Shrinking gives slots back. The returned index may differ.
 export const resizeItem = (
     cells: CyberwareCell[],
     index: number,

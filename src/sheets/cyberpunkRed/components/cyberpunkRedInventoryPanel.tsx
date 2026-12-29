@@ -8,7 +8,7 @@ import {AddButton} from "@/components/common/elements/SectionButtons";
 import {InlineNumber, TextField} from "@/components/common/fields/EditableField";
 import {useNumberDraft} from "@/hooks/useNumberDraft";
 import type {Armor, ArmorSlot, EquipmentItem, Weapon} from "@/sheets/cyberpunkRed/utils/CyberpunkRedCharacterSheetSchema";
-import {useSheet} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetContext";
+import {useCyberpunkRedSheet} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetContext";
 import {removeAt, replaceAt} from "@/utils/list";
 
 const BLANK_WEAPON: Weapon = {name: "", damage: "", shots: "", rof: "", ammo: "", notes: ""};
@@ -23,6 +23,7 @@ const ARMOR_ROWS: {key: keyof Armor; label: string}[] = [
 const WEAPON_COLUMNS = "minmax(0,2fr) 0.8fr 0.8fr 0.8fr minmax(0,1.2fr)";
 const ARMOR_COLUMNS = "[--cols:minmax(0,1.6fr)_1fr_1fr]";
 
+// Inventory tab: weapons, armor, equipment and money
 const InventoryPanel = () => (
     <div className="grid gap-3 md:grid-cols-2">
         <WeaponsSection/>
@@ -32,15 +33,14 @@ const InventoryPanel = () => (
 );
 export default InventoryPanel;
 
-// #region ARMI 
-
+// #region Weapons
 const WeaponsSection = () => {
-    const {sheet, update} = useSheet();
+    const {sheet, updateInfo} = useCyberpunkRedSheet();
     const [selected, setSelected] = useState<number | null>(null);
 
     const addWeapon = () => {
-        const newIndex = sheet.weapons.length;
-        update((s) => ({...s, weapons: [...s.weapons, {...BLANK_WEAPON}]}));
+        const newIndex = sheet.sheetInfo.weapons.length;
+        updateInfo((s) => ({...s, weapons: [...s.weapons, {...BLANK_WEAPON}]}));
         setSelected(newIndex);
     };
 
@@ -48,7 +48,7 @@ const WeaponsSection = () => {
         <section className="sectionClass md:col-span-2" aria-label="Armi">
             <PanelHeading title="Armi" action={<AddButton onClick={addWeapon}/>}/>
             <ClickableTable
-                rows={sheet.weapons}
+                rows={sheet.sheetInfo.weapons}
                 onOpen={setSelected}
                 emptyLabel="Nessuna arma"
                 widths={WEAPON_COLUMNS}
@@ -61,7 +61,7 @@ const WeaponsSection = () => {
                 ]}
             />
 
-            {selected !== null && sheet.weapons[selected] && (
+            {selected !== null && sheet.sheetInfo.weapons[selected] && (
                 <WeaponModal index={selected} onClose={() => setSelected(null)}/>
             )}
         </section>
@@ -69,15 +69,15 @@ const WeaponsSection = () => {
 };
 
 const WeaponModal = ({index, onClose}: {index: number; onClose: () => void}) => {
-    const {sheet, update} = useSheet();
-    const weapon = sheet.weapons[index];
+    const {sheet, updateInfo} = useCyberpunkRedSheet();
+    const weapon = sheet.sheetInfo.weapons[index];
 
-    const patch = (values: Partial<Weapon>) => update(
+    const patch = (values: Partial<Weapon>) => updateInfo(
         (s) => ({...s, weapons: replaceAt(s.weapons, index, {...s.weapons[index], ...values})})
     );
 
     const remove = () => {
-        update((s) => ({...s, weapons: removeAt(s.weapons, index)}));
+        updateInfo((s) => ({...s, weapons: removeAt(s.weapons, index)}));
         onClose();
     };
 
@@ -98,12 +98,12 @@ const WeaponModal = ({index, onClose}: {index: number; onClose: () => void}) => 
 };
 // #endregion
 
-// #region ARMATURE 
+// #region Armor
 const ArmorSection = () => {
-    const {sheet, update} = useSheet();
+    const {sheet, updateInfo} = useCyberpunkRedSheet();
     const [editing, setEditing] = useState(false);
 
-    const patchSlot = (key: keyof Armor, values: Partial<ArmorSlot>) => update(
+    const patchSlot = (key: keyof Armor, values: Partial<ArmorSlot>) => updateInfo(
         (s) => ({...s, armor: {...s.armor, [key]: {...s.armor[key], ...values}}})
     );
 
@@ -112,9 +112,9 @@ const ArmorSection = () => {
             <PanelHeading
                 title="Armature"
                 action={
-                    <button 
-                        type="button" 
-                        aria-pressed={editing} 
+                    <button
+                        type="button"
+                        aria-pressed={editing}
                         onClick={() => setEditing((value) => !value)}
                         className="compactButtonClass"
                     >
@@ -131,7 +131,7 @@ const ArmorSection = () => {
                 </div>
 
                 {ARMOR_ROWS.map(({key, label}) => {
-                    const slot = sheet.armor[key];
+                    const slot = sheet.sheetInfo.armor[key];
 
                     return (
                         <div key={key} className="rowClass">
@@ -154,8 +154,8 @@ const ArmorSection = () => {
                             </span>
 
                             {editing ? (
-                                <InlineNumber 
-                                    label="PA" 
+                                <InlineNumber
+                                    label="PA"
                                     value={slot.armorValue}
                                     onChange={(armorValue) => patchSlot(key, {armorValue})}
                                 />
@@ -164,8 +164,8 @@ const ArmorSection = () => {
                             )}
 
                             {editing ? (
-                                <InlineNumber 
-                                    label="Penalità" 
+                                <InlineNumber
+                                    label="Penalità"
                                     value={slot.penalty}
                                     onChange={(penalty) => patchSlot(key, {penalty})}
                                 />
@@ -180,20 +180,20 @@ const ArmorSection = () => {
         </section>
     );
 };
-//#endregion
+// #endregion
 
-// #region EQUIPAGGIAMENTO E DENARO
+// #region Equipment and money
 const EquipmentSection = () => {
-    const {sheet, update} = useSheet();
+    const {sheet, updateInfo} = useCyberpunkRedSheet();
     const [selected, setSelected] = useState<number | null>(null);
 
-    const money = useNumberDraft(sheet.equipment.money, (value) => update(
+    const money = useNumberDraft(sheet.sheetInfo.equipment.money, (value) => updateInfo(
         (s) => ({...s, equipment: {...s.equipment, money: value}})
     ));
 
     const addItem = () => {
-        const newIndex = sheet.equipment.items.length;
-        update((s) => ({...s, equipment: {...s.equipment, items: [...s.equipment.items, {...BLANK_ITEM}]}}));
+        const newIndex = sheet.sheetInfo.equipment.items.length;
+        updateInfo((s) => ({...s, equipment: {...s.equipment, items: [...s.equipment.items, {...BLANK_ITEM}]}}));
         setSelected(newIndex);
     };
 
@@ -202,7 +202,7 @@ const EquipmentSection = () => {
             <div className="grid content-start gap-2">
                 <PanelHeading title="Equipaggiamento" action={<AddButton onClick={addItem}/>}/>
                 <ClickableTable
-                    rows={sheet.equipment.items}
+                    rows={sheet.sheetInfo.equipment.items}
                     onOpen={setSelected}
                     emptyLabel="Nessun equipaggiamento"
                     widths="minmax(0,1fr) minmax(0,1fr)"
@@ -216,7 +216,7 @@ const EquipmentSection = () => {
                     ]}
                 />
 
-                {selected !== null && sheet.equipment.items[selected] && (
+                {selected !== null && sheet.sheetInfo.equipment.items[selected] && (
                     <EquipmentModal index={selected} onClose={() => setSelected(null)}/>
                 )}
             </div>
@@ -235,10 +235,10 @@ const EquipmentSection = () => {
 };
 
 const EquipmentModal = ({index, onClose}: {index: number; onClose: () => void}) => {
-    const {sheet, update} = useSheet();
-    const item = sheet.equipment.items[index];
+    const {sheet, updateInfo} = useCyberpunkRedSheet();
+    const item = sheet.sheetInfo.equipment.items[index];
 
-    const patch = (values: Partial<EquipmentItem>) => update((s) => ({
+    const patch = (values: Partial<EquipmentItem>) => updateInfo((s) => ({
         ...s,
         equipment: {
             ...s.equipment,
@@ -247,7 +247,7 @@ const EquipmentModal = ({index, onClose}: {index: number; onClose: () => void}) 
     }));
 
     const remove = () => {
-        update((s) => ({...s, equipment: {...s.equipment, items: removeAt(s.equipment.items, index)}}));
+        updateInfo((s) => ({...s, equipment: {...s.equipment, items: removeAt(s.equipment.items, index)}}));
         onClose();
     };
 
@@ -255,31 +255,32 @@ const EquipmentModal = ({index, onClose}: {index: number; onClose: () => void}) 
         <Modal title={item.item || "Equipaggiamento"} onClose={onClose} footer={<DeleteButton label="Elimina" onClick={remove}/>}>
             {item.image && <img className="max-h-60 w-full border border-ui-overlay-line object-cover" src={item.image} alt={item.item}/>}
 
-            <TextField 
-                label="Nome" 
-                value={item.item} 
+            <TextField
+                label="Nome"
+                value={item.item}
                 onChange={(value) => patch({item: value})}
             />
 
-            <TextField 
-                label="Descrizione" 
-                value={item.description} 
-                multiline 
+            <TextField
+                label="Descrizione"
+                value={item.description}
+                multiline
                 onChange={(description) => patch({description})}
             />
 
-            <TextField 
-                label="Note" 
-                value={item.notes} 
+            <TextField
+                label="Note"
+                value={item.notes}
                 multiline onChange={(notes) => patch({notes})}
             />
 
-            <TextField 
-                label="URL immagine" 
-                value={item.image ?? ""} 
+            <TextField
+                label="URL immagine"
+                value={item.image ?? ""}
                 placeholder="https://..."
                 onChange={(image) => patch({image: image || undefined})}
             />
         </Modal>
     );
 };
+// #endregion

@@ -1,6 +1,6 @@
-/* Classi di struttura della pagina e contenitori. */
+/* Page structure and shared containers */
 
-/* #region Structure */
+/* Structure */
 #root {
   max-width: 100%;
   margin: 0 auto;
@@ -18,16 +18,14 @@ html {
 body {
   margin: 0;
 };
-/* #endregion */
 
-/* #region Form controls */
-/* font minimo per mobile */
+/* Form controls */
+/* 16px minimum avoids zoom on focus on mobile */
 @media (pointer: coarse), (max-width: 1024px) {
   input, select, textarea { font-size: 16px !important; }
 }
-/* #endregion */
 
-/* #region Containers */
+/* Containers */
 @utility dcs-container {
   @apply container mx-auto p-4;
 };
@@ -132,17 +130,15 @@ body {
     }
   }
 };
-/* #endregion */
 
-/* #region Fake Glass Base */
+/* Glass base */
 @utility dcs-fake-glass {
   background: linear-gradient(to bottom, var(--fake-glass-top), var(--fake-glass-bottom) 75%);
   border: 1px solid var(--fake-glass-border);
   box-shadow: 0 14px 28px -12px var(--fake-glass-shadow);
 }
-/* #endregion */
 
-/* #region Nav-buttons */
+/* Nav buttons */
 @utility dcs-nav-button {
   @apply relative isolate flex flex-col items-center gap-1.5 rounded-2xl border border-transparent px-2 py-3 text-[0.8rem] font-semibold max-sm:gap-1 max-sm:py-2 max-sm:text-xs text-(--text)/75 cursor-pointer
     transition-all duration-300 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--dcs-neon);
@@ -169,7 +165,6 @@ body {
   &:hover:not([aria-current="page"]) {
     color: var(--text);
     border-color: color-mix(in srgb, var(--fake-glass-border) 60%, transparent);
-    /* box-shadow: 0 8px 16px -10px var(--fake-glass-shadow); */
   }
 
   &:hover:not([aria-current="page"])::before {
@@ -191,7 +186,7 @@ body {
     opacity: 1;
   };
 
-  /* icona neon */
+  /* Neon icon */
   &[aria-current="page"] > svg {
     transform: scale(1.12);
     color: var(--dcs-neon);
@@ -200,7 +195,7 @@ body {
       drop-shadow(0 0 12px color-mix(in srgb, var(--dcs-neon) 45%, transparent));
   };
 
-  /* barretta desktop messa left */
+  /* Active marker, left side on desktop */
   &::after {
     content: "";
     position: absolute;
@@ -221,7 +216,7 @@ body {
     transform: translateY(-50%) scaleY(1);
   };
 
-  /* formato mobile */
+  /* Mobile: marker on top */
   @media (width < 40rem) {
     @apply px-6;
 
@@ -247,9 +242,8 @@ body {
     &::before, &::after, & > svg { transition: none; };
   };
 }
-/* #endregion */
 
-/* #region Logo: hover neon */
+/* Logo neon hover */
 @utility dcs-logo-neon {
   transition: color 0.3s ease-out;
 
@@ -281,14 +275,12 @@ body {
   };
 };
 
-/* #endregion */
-
-/* #region Menu e dropdown */
+/* Menus and dropdowns */
 @utility dcs-menu-base {
   @apply dcs-fake-glass rounded-2xl overflow-hidden overflow-y-auto transition-[max-height,opacity,transform,translate] duration-200 p-2;
 };
 
-/* trigger del menu utente */
+/* User menu trigger */
 @utility dcs-menu-trigger {
   --trigger-border: color-mix(in srgb, var(--text) 18%, transparent);
   --trigger-border-active: color-mix(in srgb, var(--text) 28%, transparent);
@@ -338,7 +330,7 @@ body {
   };
 };
 
-/* item del menu utente*/
+/* User menu item */
 @utility dcs-menu-item {
   @apply flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[0.95rem] font-semibold text-(--text)/80 cursor-pointer
     transition-[color,background-color] duration-200 motion-reduce:transition-none
@@ -366,10 +358,10 @@ body {
   }
 }
 
-/* base per menu in absolute */
+/* Absolute menu */
 @utility dcs-menu-absolute { @apply dcs-menu-base absolute z-50 w-full mt-1 max-h-fit; };
 
-/* menu che esce da sotto il trigger */
+/* Menu sliding out from under the trigger */
 @utility dcs-menu-under {
   @apply absolute z-30 inset-x-0 max-h-fit overflow-hidden overflow-y-auto rounded-3xl rounded-t-none p-2.5 pt-9 transition-all duration-200;
   top: calc(100% - 1.5rem);
@@ -378,10 +370,9 @@ body {
   box-shadow: 0 10px 24px -12px var(--fake-glass-shadow);
 };
 
-/* base per menu fixed */
+/* Fixed menu */
 @utility dcs-menu-fixed { @apply dcs-menu-base fixed z-100000 max-h-fit; };
 
-/* stati per menu aperto e chiuso */
+/* Open and closed states */
 @utility dcs-menu-open  { @apply max-h-1000 opacity-100 visible translate-y-0; };
 @utility dcs-menu-close { @apply max-h-0 opacity-0 invisible -translate-y-4 pointer-events-none; };
-/* #endregion */

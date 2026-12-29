@@ -1,13 +1,10 @@
-/*
- * Scheda cyberware in stile HUD: silhouette al centro, categorie intorno e pannello di dettaglio a destra.
- * La scena segue il tema: chiara di default, scura con data-theme="dark" (vedi ThemeToggle).
- * Colori dai token cpr-* di index.css (con valori di riserva).
- */
+/* Cyberware HUD: body in the center, categories around it, detail panel on the right */
+/* Light by default, dark with data-theme="dark"; colors use the cpr-* tokens with fallbacks */
 .cw {
     --cw-red: var(--color-cpr-red, #d7262e);
     --cw-deep: var(--color-cpr-red-deep, #7a1116);
 
-    /* Tema chiaro: fondo quasi bianco con solo un velo di rosso, testo scuro, rosso e ambra più profondi per restare leggibili */
+    /* Light theme: deeper red and amber to stay readable */
     --cw-glow: #b3141c;
     --cw-fg: #2b1a1d;
     --cw-strong: #14090b;
@@ -52,7 +49,7 @@
     text-align: left;
 }
 
-/* Tema scuro: più chiaro di un nero pieno, con i riflessi rossi originali */
+/* Dark theme */
 :root[data-theme="dark"] .cw {
     --cw-glow: var(--color-cpr-glow, #ff5a60);
     --cw-fg: var(--color-cpr-ink-fg, #f3dede);
@@ -75,7 +72,7 @@
     box-sizing: border-box;
 }
 
-/* Righe di scansione sopra la scena */
+/* Scanlines */
 .cw::after {
     content: "";
     position: absolute;
@@ -95,7 +92,7 @@
     cursor: not-allowed;
 }
 
-/* Il bottone che copre il titolo di una card non ha un aspetto proprio: lo eredita dalla barra del titolo */
+/* Card title button inherits the title bar style */
 .cw .cw-title-button {
     padding: 0;
     border: 0;
@@ -117,7 +114,7 @@
     outline-offset: 1px;
 }
 
-/* --- Interruttore della modalità compatta --- */
+/* Compact mode switch */
 .cw .cw-mode {
     position: absolute;
     top: var(--cw-pad);
@@ -177,7 +174,7 @@
     outline-offset: 2px;
 }
 
-/* --- Griglia: colonna a sinistra | corpo | colonna a destra | colonna laterale --- */
+/* Grid: left column | body | right column | side column */
 .cw .cw-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(12.7778rem, 23%, 15.5556rem) minmax(0, 1fr) minmax(0, 1fr);
@@ -192,7 +189,7 @@
     display: contents;
 }
 
-/* --- Silhouette: al centro; aperta una categoria scivola a sinistra (--cw-shift è calcolato in JS) --- */
+/* Silhouette: slides left when a category is open (--cw-shift is set in JS) */
 .cw .cw-figure {
     position: relative;
     z-index: 2;
@@ -224,7 +221,7 @@
     vector-effect: non-scaling-stroke;
 }
 
-/* Il corpo resta acceso; con una categoria aperta si attenuano solo le altre zone */
+/* Body zones: with a category open only the other zones dim */
 .cw .cw-zone {
     fill: transparent;
     stroke: transparent;
@@ -266,7 +263,7 @@
     filter: drop-shadow(0 0 6px var(--cw-glow));
 }
 
-/* --- Card delle categorie: posizione e dissolvenza comuni alle due modalità --- */
+/* Category cards: shared by both modes */
 .cw .cw-group {
     position: relative;
     z-index: 3;
@@ -314,13 +311,13 @@
     color: var(--cw-amber);
 }
 
-/* --- Modalità compatta: titolo, contatore e un quadratino per slot --- */
+/* Compact mode: title, counter and one square per slot */
 .cw .cw-group--compact {
     display: grid;
     gap: 0.2778rem;
-    /* Larghezza di 7 slot affiancati più il padding: così una categoria da 7 sta su una riga */
+    /* Width of 7 slots, so a 7-slot category fits in one row */
     max-width: calc(7 * var(--cw-cell) + 6 * var(--cw-gap) + 0.6667rem);
-    /* Se la colonna è più stretta i quadratini si restringono invece di andare a capo */
+    /* In a narrower column squares shrink instead of wrapping */
     container-type: inline-size;
     padding: 0.2222rem 0.3333rem;
     border: 1px solid transparent;
@@ -363,7 +360,7 @@
 }
 
 .cw .cw-cells {
-    /* Lato del quadratino: 34px, ridotto solo se 7 quadratini con i gap non entrano nella larghezza della categoria */
+    /* Square size, reduced only if 7 squares don't fit the card */
     --cw-cell-size: min(var(--cw-cell), calc((100cqw - 6 * var(--cw-gap)) / 7));
     display: flex;
     flex-wrap: wrap;
@@ -390,7 +387,7 @@
     font-weight: 700;
 }
 
-/* Immagine dell'impianto: riempie il quadratino e ne segue il bordo; largo 2 slot resta quadrata e tagliata */
+/* Implant image fills the cell, cropped on multi-slot ones */
 .cw .cw-cell-image {
     position: absolute;
     inset: 0;
@@ -441,7 +438,7 @@
     opacity: 0.3;
 }
 
-/* --- Modalità elenco: mini-tabella con barra del titolo e le sole righe occupate --- */
+/* List mode: mini list with title bar and used rows only */
 .cw .cw-group--table {
     max-width: 13.1111rem;
     border: 2px solid var(--cw-red);
@@ -537,7 +534,7 @@
     opacity: 0.4;
 }
 
-/* --- Pannello: lista degli slot, poi dettaglio dell'impianto (uguale nelle due modalità) --- */
+/* Detail panel: slot list or implant detail */
 .cw .cw-panel {
     position: absolute;
     top: var(--cw-pad);
@@ -550,7 +547,7 @@
     border: 2px solid var(--cw-red);
     background: var(--cw-panel-bg);
     box-shadow: 0 0 24px var(--cw-red-22);
-    /* In primo piano si legge e si scrive: testo e righe più grandi della vista d'insieme */
+    /* Bigger than the overview: this is where you read and type */
     font-size: 0.7778rem;
     line-height: 1.1111rem;
     opacity: 0;
@@ -717,7 +714,7 @@
     opacity: 0.5;
 }
 
-/* Sulla carta bianca lo slot libero al 50% è troppo tenue: il tema scuro resta com'è */
+/* 50% opacity is too faint on the light theme */
 :root:not([data-theme="dark"]) .cw .cw-free {
     opacity: 0.75;
 }
@@ -794,7 +791,7 @@
     opacity: 0.35;
 }
 
-/* Dettaglio: i campi sono i TextField comuni, qui solo la spaziatura e il passo degli slot */
+/* Implant fields and slot stepper */
 .cw .cw-fields {
     display: grid;
     gap: 1rem;
@@ -842,7 +839,7 @@
     border-top: 1px solid var(--cw-red-50);
 }
 
-/* Legenda sotto la scena, sul colore della pagina */
+/* Legend below the scene */
 .cw-legend {
     display: flex;
     flex-wrap: wrap;
@@ -859,7 +856,7 @@
     color: #b8741a;
 }
 
-/* Simboli della legenda in modalità compatta: copie in miniatura dei quadratini della scena */
+/* Compact legend symbols: small copies of the cells */
 .cw-legend {
     --key-glow: #b3141c;
     --key-amber: #a8650f;
@@ -909,7 +906,7 @@
     opacity: 0.3;
 }
 
-/* --- Schermi stretti: corpo in alto e categorie in colonna; aperta una categoria, il pannello prende il posto della scena --- */
+/* Small screens: body on top, cards in columns; the open panel replaces the scene */
 @media (max-width: 1023px) {
     .cw {
         min-height: 0;
@@ -949,7 +946,7 @@
         flex-wrap: wrap;
     }
 
-    /* Le card sono larghe metà schermo: il titolo può andare a capo invece di uscire dalla card */
+    /* Cards are half screen wide: let titles wrap */
     .cw .cw-group-title .cw-title-button {
         min-width: 0;
         overflow-wrap: break-word;

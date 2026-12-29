@@ -1,7 +1,8 @@
-import {useCallback, useMemo, useState} from "react";
+import {useState} from "react";
 import UiThemeProvider from "@/components/common/theme/UiThemeProvider";
-import {SheetContext, type SheetUpdater} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetContext";
-import {createEmptySheet, withDerivedSkills, type Sheet} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetState";
+import SheetProvider from "@/sheets/common/SheetProvider";
+import {CyberpunkRedSheetContext} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetContext";
+import {createEmptySheet, withDerivedSkills} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetState";
 import SheetHeader from "@/sheets/cyberpunkRed/components/cyberpunkRedSheetHeader";
 import SkillsPanel from "@/sheets/cyberpunkRed/components/cyberpunkRedSkillsPanel";
 import InventoryPanel from "@/sheets/cyberpunkRed/components/cyberpunkRedInventoryPanel";
@@ -12,6 +13,7 @@ import NetrunnerPanel from "@/sheets/cyberpunkRed/components/cyberpunkRedNetrunn
 
 type TabKey = "skills" | "inventory" | "background" | "appearance" | "cyberware" | "netrunner";
 
+// Sheet sections shown as tabs
 const TABS: {key: TabKey; label: string}[] = [
     {key: "skills", label: "Abilità"},
     {key: "inventory", label: "Inventario"},
@@ -21,18 +23,12 @@ const TABS: {key: TabKey; label: string}[] = [
     {key: "netrunner", label: "Netrunner"},
 ];
 
+// Cyberpunk Red sheet: state provider, header and tabs
 const CyberpunkRedCharacterSheet = () => {
-    const [sheet, setSheet] = useState<Sheet>(createEmptySheet);
     const [tab, setTab] = useState<TabKey>("skills");
 
-    const update = useCallback<SheetUpdater>((change) => {
-        setSheet((previous) => withDerivedSkills({...change(previous), lastUpdateAt: new Date().toISOString()}));
-    }, []);
-
-    const contextValue = useMemo(() => ({sheet, update}), [sheet, update]);
-
     return (
-        <SheetContext.Provider value={contextValue}>
+        <SheetProvider context={CyberpunkRedSheetContext} createSheet={createEmptySheet} derive={withDerivedSkills}>
             <UiThemeProvider theme="ui-theme-cpr">
                 <div className="cpr-sheet mx-auto grid w-full max-w-450 gap-3 p-2 pb-14 text-left text-(--text-h) max-sm:p-2 max-sm:pb-12">
                     <div className="flex items-center justify-between gap-3 border-b-2 border-cpr-red pb-1.5">
@@ -66,6 +62,7 @@ const CyberpunkRedCharacterSheet = () => {
                         ))}
                     </nav>
 
+                    {/* key remounts the panel to replay the enter animation */}
                     <div
                         key={tab}
                         id="cpr-tabpanel"
@@ -82,7 +79,7 @@ const CyberpunkRedCharacterSheet = () => {
                     </div>
                 </div>
             </UiThemeProvider>
-        </SheetContext.Provider>
+        </SheetProvider>
     );
 };
 export default CyberpunkRedCharacterSheet;

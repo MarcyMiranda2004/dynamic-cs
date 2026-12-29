@@ -1,5 +1,6 @@
 import {useNumberDraft} from '@/hooks/useNumberDraft'
 
+// Form inputs used in modals and sheets
 interface TextFieldProps {
     label: string;
     value: string;

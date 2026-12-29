@@ -1,3 +1,4 @@
+/* Cyberpunk Red values for the shared UI tokens */
 .ui-theme-cpr {
   --color-ui-accent: var(--color-cpr-red);
   --color-ui-accent-glow: var(--color-cpr-glow);
@@ -9,9 +10,10 @@
   --color-ui-overlay-line: var(--color-cpr-line);
   --color-ui-head: var(--color-cpr-head);
   --color-ui-head-fg: var(--color-cpr-head-fg);
-};
+}
 
 @layer components {
+  /* Modal skin */
   .ui-theme-cpr .ui-modal-panel {
     @apply font-mono animate-modal-in shadow-[0_0_0_1px_var(--color-cpr-line),0_0_24px_rgb(215_38_46/0.35)]
       [clip-path:polygon(0.8889rem_0,100%_0,100%_calc(100%-0.8889rem),calc(100%-0.8889rem)_100%,0_100%,0_0.8889rem)]
@@ -38,4 +40,4 @@
   .ui-theme-cpr .ui-modal-line {
     @apply animate-term-line motion-reduce:animate-none;
   }
-};
+}

@@ -15,7 +15,7 @@ interface EntryListProps {
     layoutClassName?: string;
 };
 
-// Lista di voci con anteprima troncata: il click apre il dettaglio in un modale
+// List of entries with a short preview; click opens the detail
 const EntryList = ({
     entries,
     onOpen,

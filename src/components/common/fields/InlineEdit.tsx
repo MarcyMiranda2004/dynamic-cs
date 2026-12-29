@@ -1,11 +1,8 @@
 import {useState} from 'react'
 
-// Dato semplice che si modifica direttamente a schermo, come su una scheda cartacea:
-// un click trasforma il valore in un input; Invio, Esc o un click fuori lo chiudono.
-// Lettura e modifica hanno la stessa scatola (stessa altezza, bordo inferiore trasparente a riposo):
-// passando da una all'altra nulla si sposta.
+// Inline editing: click a value to edit it; Enter, Esc or focus loss close it
 
-// Frecce dei campi numerici nascoste: il numero resta centrato nel suo riquadro
+// Hides number spinners so the value stays centered
 const NO_SPINNER =
     '[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
 
@@ -16,18 +13,17 @@ interface ClickValueProps {
     ariaLabel: string
     placeholder?: string
     centered?: boolean
-    // Stile del valore, uguale in lettura e in modifica (es. dimensione del carattere)
+    // Applied in both read and edit mode
     className?: string
 }
 
 const ClickValue = ({value, inputType, onCommit, ariaLabel, placeholder, centered = false, className = ''}: ClickValueProps) => {
-    // Bozza del testo mentre si modifica: null = non in modifica
+    // null = not editing
     const [draft, setDraft] = useState<string | null>(null)
     const editing = draft !== null
     const align = centered ? 'text-center' : 'text-left'
 
-    // Il bottone resta sempre nel layout (invisibile in modifica) e l'input gli si sovrappone: la scatola
-    // è per forza la stessa nei due stati, qualunque sia il font o il comportamento dell'input del browser
+    // The button stays in the layout under the input, so nothing shifts
     return (
         <div className="relative w-full min-w-0">
             <button
@@ -91,7 +87,7 @@ export const ClickNumber = ({value, onChange, ...props}: ClickNumberProps) => (
     <ClickValue value={value} inputType="number" onCommit={(raw) => onChange(Number(raw) || 0)} {...props}/>
 )
 
-// Versioni con etichetta sopra, per le griglie di campi (anagrafica, salute...)
+// Labeled versions for field grids
 export const InlineTextField = ({label, ...props}: Omit<ClickTextProps, 'ariaLabel'> & {label: string}) => (
     <div className="grid min-w-0 content-start gap-1">
         <span className="fieldLabelClass">{label}</span>

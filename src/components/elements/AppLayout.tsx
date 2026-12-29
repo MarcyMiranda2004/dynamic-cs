@@ -4,6 +4,7 @@ import Navbar from "@/components/elements/Navbar";
 import Sidebar from "@/components/elements/Sidebar";
 import type {User} from "firebase/auth";
 
+// Blurred color spots behind the app
 const SPOT = 'absolute rounded-full blur-spot max-sm:blur-[2.56rem]';
 
 const SPOTS = [
@@ -24,6 +25,7 @@ const AppLayout = ({ user }: { user: User | null }) => {
     const mainRef = useRef<HTMLElement>(null);
     const {pathname} = useLocation();
 
+    // main is what scrolls, so reset it on route change
     useEffect(() => {
         mainRef.current?.scrollTo({top: 0});
     }, [pathname]);

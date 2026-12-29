@@ -8,14 +8,14 @@ import {ChevronRightIcon, LogOutIcon, SettingsIcon, UserIcon} from "lucide-react
 import {useEffect, useRef, useState} from "react";
 import {useNavigate} from "react-router-dom";
 
-// Logo nella navbar e slot di atterraggio dell'animazione in transizione login => home
+// Navbar logo, landing slot of the login transition
 const LandingSpot = ({ destination }: { destination: string }) => {
     const navigate = useNavigate();
-    
+
     return (
-        <div 
-            role="img" 
-            aria-label="Dynamic CS" 
+        <div
+            role="img"
+            aria-label="Dynamic CS"
             className="grid size-[5.25em] place-items-center text-sm rounded-full hover:dcs-fake-glass"
             onClick={() => navigate(`${destination ?? ""}`)}
         >
@@ -30,7 +30,7 @@ const UserMenu = ({ user }: { user: User | null }) => {
     const menuRef = useRef<HTMLDivElement>(null);
     const iconSize = 20;
 
-    // chiude il menu se clicco al di fuori
+    // Close on outside click
     useEffect(() => {
         if (!isOpen) return;
 
@@ -86,7 +86,6 @@ const UserMenu = ({ user }: { user: User | null }) => {
                 <ChevronRightIcon size={16} className={`mx-2.5 ${isOpen ? "rotate-90" : ""}`} />
             </div>
 
-            {/* menu */}
             <div
                 onClick={() => setIsOpen(false)}
                 className={`dcs-menu-under ${isOpen ? "dcs-menu-open" : "dcs-menu-close"} space-y-1`}

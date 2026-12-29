@@ -1,5 +1,6 @@
 import type {User} from "firebase/auth";
 
+// Falls back to the email prefix
 export const getDisplayName = (user: User | null | undefined): string =>
     user?.displayName ?? user?.email?.split("@")[0] ?? "Username";
 

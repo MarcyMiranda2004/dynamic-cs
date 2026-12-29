@@ -13,6 +13,7 @@ interface SegmentControlProps<T extends string> {
     onChange: (value: T) => void;
 }
 
+// Radio group styled as segments, with arrow key navigation
 const SegmentControl = <T extends string>({label, options, value, onChange}: SegmentControlProps<T>) => {
     const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 

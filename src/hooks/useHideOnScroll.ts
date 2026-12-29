@@ -1,6 +1,7 @@
 import {useEffect, useState} from "react";
 import type {RefObject} from "react";
 
+// True while scrolling down
 export const useHideOnScroll = (scrollRef: RefObject<HTMLElement | null>): boolean => {
     const [hidden, setHidden] = useState(false);
 
@@ -17,6 +18,7 @@ export const useHideOnScroll = (scrollRef: RefObject<HTMLElement | null>): boole
             frame = null;
             const y = source.scrollTop;
 
+            // A different scrolling element: only reset the reference point
             if (source !== lastSource) {
                 lastSource = source;
                 lastY = y;

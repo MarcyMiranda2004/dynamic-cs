@@ -1,3 +1,5 @@
+// #region Body parts
+// Detailed anatomy, grouped by base zone
 export const HEAD_BODY_PARTS = ["head-general", "brain", "skull", "face", "left-eye", "right-eye", "left-ear", "right-ear", "nose", "mouth", "jaw", "throat"] as const;
 export type HeadBodyParts = typeof HEAD_BODY_PARTS[number];
 
@@ -82,8 +84,10 @@ export function baseZoneOf(part: AdvancedBodyParts): BaseZones {
     if (inList(LEFT_LEG_PARTS)) return 'left-leg';
     return 'right-leg';
 }
+// #endregion
 
-// ---- Full body map: a list of installed cyberware per advanced part ----
+// #region Body map
+// Installed cyberware per body part
 export type BodyMap = Record<AdvancedBodyParts, string[]>;
 
 export const createBodyMap = (): BodyMap =>
@@ -91,3 +95,4 @@ export const createBodyMap = (): BodyMap =>
         map[part] = [];
         return map;
     }, {} as BodyMap);
+// #endregion

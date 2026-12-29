@@ -22,10 +22,10 @@ function App() {
     <>
      {!user.loading && (
         <Routes>
-          {/* /login resta sempre raggiungibile: dopo l'accesso la pagina deve restare montata per concludere l'animazione di uscita */}
+          {/* Not guarded: must stay mounted after sign-in to finish the exit animation */}
           <Route path='login' element={<LoginPage />} />
 
-          {/* Tutte le altre pagine stanno nella shell (sidebar a sinistra, navbar e contenuto a destra) e richiedono l'accesso */}
+          {/* Signed-in pages, all inside the app shell */}
           <Route element={user.user ? <AppLayout user={user.user} /> : <Navigate to='/login' replace />}>
             <Route path='*' element={<NotFoundPage />} />
 

@@ -8,7 +8,7 @@ interface TileProps {
     className?: string;
 }
 
-// Riquadro del mosaico: pannello con titolo e azioni opzionali
+// Basic sheet panel with optional title and action
 const Tile = ({title, children, action, className = ''}: TileProps) => (
     <section className={`sectionClass min-w-0 ${className}`}>
         {title && <PanelHeading title={title} action={action}/>}

@@ -15,6 +15,7 @@ export interface PasswordChecks {
 
 const SPECIAL_CHAR_REGEX = /[^A-Za-z0-9]/;
 
+// Password rules and the message listing the missing ones
 export function useValidatePassword(password: string): {
   isValid: boolean;
   checks: PasswordChecks;

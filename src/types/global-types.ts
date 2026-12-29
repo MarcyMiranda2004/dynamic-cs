@@ -1,17 +1,15 @@
 import type {Timestamp} from "firebase/firestore";
 
-// #region 
+// #region Firestore documents
 export type UserDoc = {
     username: string;
-    avatar?: string; // URL https oppure data URL base64
+    avatar?: string; // https URL or base64 data URL
     favoriteSystems: string[];
     createdAt: Timestamp;
 };
 // #endregion
 
-
-
-// #region COMPONENTS AND ELEMENTS
+// #region Components and elements
 export interface ActionLinkButton {
     id: string;
     label: string;

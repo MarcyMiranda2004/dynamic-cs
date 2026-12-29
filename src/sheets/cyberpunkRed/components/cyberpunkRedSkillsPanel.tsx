@@ -2,7 +2,7 @@ import {useEffect, useState, type ReactNode} from "react";
 import {PlusIcon, SearchIcon, XIcon} from "lucide-react";
 import {InlineNumber} from "@/components/common/fields/EditableField";
 import {SKILL_DEFS, STAT_LABELS, type SkillKey, type SkillValue} from "@/sheets/cyberpunkRed/utils/CyberpunkRedCharacterSheetSchema";
-import {useSheet} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetContext";
+import {useCyberpunkRedSheet} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetContext";
 import {removeAt, replaceAt} from "@/utils/list";
 
 type SkillGroup = (typeof SKILL_DEFS)[SkillKey]["group"];
@@ -23,17 +23,20 @@ const GROUPS: {key: SkillGroup | "all"; label: string}[] = [
 const SKILL_KEYS = Object.keys(SKILL_DEFS) as SkillKey[];
 const groupLabel = (group: SkillGroup) => GROUPS.find((g) => g.key === group)?.label ?? group;
 
-// Confronto senza maiuscole e senza accenti: "musica" trova anche "Musicà"
+// Ignores case and accents when searching
 const normalize = (text: string) =>
     text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
+// #region Panel
+// Skills tab: search, group filter and skill cards
 const SkillsPanel = () => {
-    const {update} = useSheet();
+    const {updateInfo} = useCyberpunkRedSheet();
     const [group, setGroup] = useState<SkillGroup | "all">("all");
     const [query, setQuery] = useState("");
     const [activeKey, setActiveKey] = useState<SkillKey | null>(null);
     const [editingKey, setEditingKey] = useState<SkillKey | null>(null);
 
+    // Close edit mode on outside click or Escape
     useEffect(() => {
         if (!editingKey) return;
 
@@ -57,7 +60,7 @@ const SkillsPanel = () => {
         ? SKILL_KEYS.filter((key) => normalize(SKILL_DEFS[key].label).includes(normalize(query)))
         : [];
 
-    // Il risultato evidenziato viene portato in vista dopo che il gruppo corretto è stato mostrato
+    // Scroll to the highlighted result once its group is rendered
     useEffect(() => {
         if (activeKey) {
             document.getElementById(`skill-${activeKey}`)?.scrollIntoView({behavior: "smooth", block: "center"});
@@ -76,7 +79,7 @@ const SkillsPanel = () => {
         else setActiveKey(null);
     };
 
-    const setSkill = (key: SkillKey, patch: Partial<SkillValue>) => update(
+    const setSkill = (key: SkillKey, patch: Partial<SkillValue>) => updateInfo(
         (s) => ({...s, skills: {...s.skills, [key]: {...s.skills[key], ...patch}}})
     );
 
@@ -86,7 +89,7 @@ const SkillsPanel = () => {
 
     return (
         <div className="grid gap-3 lg:grid-cols-[13.3333rem_1fr] xl:grid-cols-[14.4444rem_1fr]">
-            {/* Sidebar: su mobile diventa una riga scorrevole di gruppi */}
+            {/* Sidebar: search and groups (a scrollable row on small screens) */}
             <aside className="grid content-start gap-2 lg:sticky lg:top-14 lg:self-start">
                 <div className="relative">
                     <SearchIcon size={16} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 opacity-60"/>
@@ -162,7 +165,7 @@ const SkillsPanel = () => {
                 </nav>
             </aside>
 
-            {/* Griglia delle abilità del gruppo selezionato, come le colonne della scheda */}
+            {/* Skills of the selected group */}
             <div key={group} className="grid animate-tab-in content-start gap-2 motion-reduce:animate-none sm:grid-cols-2 2xl:grid-cols-3">
                 {keysInGroup.map((key) => (
                     <SkillCard
@@ -180,7 +183,9 @@ const SkillsPanel = () => {
     );
 };
 export default SkillsPanel;
+// #endregion
 
+// #region Skill card
 interface SkillCardProps {
     skillKey: SkillKey;
     highlighted: boolean;
@@ -190,12 +195,11 @@ interface SkillCardProps {
     onChange: (patch: Partial<SkillValue>) => void;
 }
 
-// Card di un'abilità: un click la porta in modifica direttamente a schermo, senza modale.
-// Perdendo il focus la modifica si chiude (i valori sono già salvati). Lettura e modifica occupano lo stesso spazio.
+// Click to edit in place, no modal; read and edit views take the same space
 const SkillCard = ({skillKey, highlighted, editing, onEdit, onDone, onChange}: SkillCardProps) => {
-    const {sheet} = useSheet();
+    const {sheet} = useCyberpunkRedSheet();
     const def = SKILL_DEFS[skillKey];
-    const skill = sheet.skills[skillKey];
+    const skill = sheet.sheetInfo.skills[skillKey];
     const specializations = skill.specializations ?? [];
     const hasSlots = "slots" in def;
 
@@ -256,7 +260,7 @@ const SkillCard = ({skillKey, highlighted, editing, onEdit, onDone, onChange}: S
             data-skill-editing
             className={`${frameClass} border-cpr-glow`}
             onBlur={(event) => {
-                // Il focus passa a un elemento fuori dalla card: si chiude. I click su aree non focalizzabili li gestisce il pannello
+                // Close when focus leaves the card; clicks on non-focusable areas are handled by the panel
                 if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) onDone();
             }}
         >
@@ -276,7 +280,7 @@ const SkillCard = ({skillKey, highlighted, editing, onEdit, onDone, onChange}: S
                                     onChange({specializations: replaceAt(specializations, index, event.target.value)})
                                 }
                             />
-                            
+
                             <button
                                 type="button"
                                 aria-label="Rimuovi specializzazione"
@@ -301,10 +305,11 @@ const SkillCard = ({skillKey, highlighted, editing, onEdit, onDone, onChange}: S
     );
 };
 
-// Cella piccola della card abilità: etichetta sopra, valore sotto
+// Small labeled cell of the skill card
 const Mini = ({label, accent = false, children}: {label: string; accent?: boolean; children: ReactNode}) => (
     <div className={`grid gap-1 border px-1 py-1.5 ${accent ? "border-cpr-red/60" : "border-cpr-red/25"}`}>
         <span className="text-[0.65em] font-extrabold tracking-widest uppercase opacity-70">{label}</span>
         <div className="flex min-h-9 items-center justify-center">{children}</div>
     </div>
 );
+// #endregion

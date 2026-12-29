@@ -11,33 +11,35 @@ import {
     type Program,
     type ProgramClass,
 } from "@/sheets/cyberpunkRed/utils/cyberpunkRedProgram";
-import {useSheet} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetContext";
+import {useCyberpunkRedSheet} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetContext";
 import "@/sheets/cyberpunkRed/style/cyberpunkRedNetrunner.css";
 import {removeAt, replaceAt} from "@/utils/list";
 
 const BLANK_PROGRAM: Program = {name: "", att: 0, def: 0, rez: 0, damage: "", effect: "", class: "boost"};
 
-// Cambia la classe mantenendo i dati comuni; il bersaglio esiste solo per le offensive
+// Changes class keeping shared data; only offensive programs have a target
 const withClass = (program: Program, cls: ProgramClass): Program => {
     const {name, att, def, rez, damage, effect} = program;
 
     if (cls === "offensive") {
         const target: OffensiveTarget = "target" in program ? program.target : "anti-operator";
         return {name, att, def, rez, damage, effect, class: "offensive", target};
-    };
+    }
 
     return {name, att, def, rez, damage, effect, class: cls};
 };
 
-// Numera gli slot in ordine dopo un'aggiunta o una rimozione
+// Renumbers slots after a removal
 const renumber = (deck: DeckSlot[]): DeckSlot[] => deck.map((slot, index) => ({...slot, slot: index + 1}));
 
+// #region Panel
+// Netrunner tab: the deck as a grid of program chips
 const NetrunnerPanel = () => {
-    const {sheet, update} = useSheet();
-    const deck = sheet.netrunner.deck;
+    const {sheet, updateInfo} = useCyberpunkRedSheet();
+    const deck = sheet.sheetInfo.netrunner.deck;
     const [openIndex, setOpenIndex] = useState<number | null>(null);
 
-    const setDeck = (next: DeckSlot[]) => update(
+    const setDeck = (next: DeckSlot[]) => updateInfo(
         (s) => ({...s, netrunner: {...s.netrunner, deck: next}})
     );
 
@@ -46,7 +48,7 @@ const NetrunnerPanel = () => {
         setOpenIndex(deck.length);
     };
 
-    // Il programma si può avere in più copie: va nel primo slot libero, o in uno slot nuovo se il deck è pieno
+    // Copies are allowed: use the first free slot, or a new one if the deck is full
     const duplicateProgram = (index: number) => {
         const program = deck[index].program;
         if (!program) return;
@@ -58,7 +60,7 @@ const NetrunnerPanel = () => {
         } else {
             setDeck([...deck, {slot: deck.length + 1, program: {...program}}]);
             setOpenIndex(deck.length);
-        };
+        }
     };
 
     return (
@@ -100,8 +102,10 @@ const NetrunnerPanel = () => {
     );
 };
 export default NetrunnerPanel;
+// #endregion
 
-// Slot del deck come chip di memoria: riepilogo di slot, classe, bersaglio e statistiche del programma
+// #region Slot card
+// Deck slot drawn as a memory chip
 const SlotCard = ({slot, onOpen}: {slot: DeckSlot; onOpen: () => void}) => {
     const program = slot.program;
     const slotNumber = `Slot ${String(slot.slot).padStart(2, "0")}`;
@@ -166,6 +170,9 @@ const Cell = ({label, value}: {label: string; value: string}) => (
     </span>
 );
 
+// #endregion
+
+// #region Program modal
 interface ProgramModalProps {
     index: number;
     onClose: () => void;
@@ -173,13 +180,13 @@ interface ProgramModalProps {
     onDuplicate: () => void;
 }
 
-// Slot libero: bozza da installare con "Installa". Slot occupato: dettaglio modificabile, ogni cambio è subito salvato
+// Free slot: draft added with "Installa"; used slot: changes apply right away
 const ProgramModal = ({index, onClose, onRemoveSlot, onDuplicate}: ProgramModalProps) => {
-    const {sheet, update} = useSheet();
-    const slot = sheet.netrunner.deck[index];
+    const {sheet, updateInfo} = useCyberpunkRedSheet();
+    const slot = sheet.sheetInfo.netrunner.deck[index];
     const [draft, setDraft] = useState<Program>(BLANK_PROGRAM);
 
-    const writeSlot = (program: Program | null) => update((s) => ({
+    const writeSlot = (program: Program | null) => updateInfo((s) => ({
         ...s,
         netrunner: {
             ...s.netrunner,
@@ -212,7 +219,7 @@ const ProgramModal = ({index, onClose, onRemoveSlot, onDuplicate}: ProgramModalP
                 <ProgramForm program={draft} onChange={setDraft}/>
             </Modal>
         );
-    };
+    }
 
     return (
         <Modal
@@ -243,7 +250,7 @@ const ProgramModal = ({index, onClose, onRemoveSlot, onDuplicate}: ProgramModalP
     );
 };
 
-// Campi del programma: gli stessi per l'installazione e per la modifica
+// Form shared by install and edit
 const ProgramForm = ({program, onChange}: {program: Program; onChange: (program: Program) => void}) => {
     const patch = (values: Partial<Pick<Program, "name" | "att" | "def" | "rez" | "damage" | "effect">>) =>
         onChange({...program, ...values});
@@ -286,7 +293,7 @@ const ProgramForm = ({program, onChange}: {program: Program; onChange: (program:
                 <NumberField label="ATT" value={program.att} onChange={(att) => patch({att})}/>
                 <NumberField label="DIF" value={program.def} onChange={(def) => patch({def})}/>
                 <NumberField label="REZ" value={program.rez} onChange={(rez) => patch({rez})}/>
-                    
+
                 <TextField label="Danno (DAN)" value={program.damage} placeholder="es. 2d6" onChange={(damage) => patch({damage})}/>
             </div>
 
@@ -294,3 +301,4 @@ const ProgramForm = ({program, onChange}: {program: Program; onChange: (program:
         </>
     );
 };
+// #endregion

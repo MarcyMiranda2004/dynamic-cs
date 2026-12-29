@@ -1,10 +1,14 @@
+import SheetProvider from "@/sheets/common/SheetProvider";
+import {createEmptyVampireTheMasqueradeSheet, VampireTheMasqueradeSheetContext} from "@/sheets/vampireTheMasquerade/utils/vampireTheMasqueradeSheetContext";
 
+// Placeholder: sheet UI not built yet
 const VampireTheMasqueradeCharacterSheet = () => {
-
     return (
-        <div>
+        <SheetProvider context={VampireTheMasqueradeSheetContext} createSheet={createEmptyVampireTheMasqueradeSheet}>
+            <div>
 
-        </div>
+            </div>
+        </SheetProvider>
     );
 };
 export default VampireTheMasqueradeCharacterSheet;

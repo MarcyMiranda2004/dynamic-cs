@@ -5,7 +5,8 @@ import {auth, emailLogin, emailRegister, getAuthErrorMessage, googleLogin, passw
 import {EyeIcon, EyeOffIcon} from "lucide-react";
 import {useValidatePassword} from "@/hooks/auth/useValidatePassword";
 
-// #region Style 
+// #region Styles
+// Time given to the exit animation before leaving the page
 const LEAVE_HOLD_MS = 1100;
 
 const EASE = 'ease-[cubic-bezier(.7,0,.2,1)]';
@@ -48,7 +49,7 @@ const CARDS_WRAPPER_REVEAL = 'group-data-[open=true]:pointer-events-auto group-d
 const CARD_SETTLED_CLASS = 'z-[1] translate-y-[22px] scale-[.96] brightness-[.62] opacity-0';
 // #endregion
 
-// #region Components 
+// #region Components
 type View = 'login' | 'register' | 'recover';
 
 const AUTH_CONTENT: Record<View, {eyebrow: string, title: string, submitLabel: string}> = {
@@ -63,14 +64,14 @@ const cardClass = (type: View, view: View, previousView: View | null) => {
     return CARD_SETTLED_CLASS;
 };
 
-// lettera animata per il nome del logo
+// One animated letter of the logo name
 const Letter = ({children, index}: {children: string, index: number}) => (
     <span aria-hidden="true" className="inline-block animate-letter-in motion-reduce:animate-none" style={{animationDelay: `${index * 0.035}s`}}>
         {children}
     </span>
 );
 
-// logo con orbite
+// Rings and orbiting dots around the logo
 const Orbits = ({className, showDots = true}: {className: string, showDots?: boolean}) => (
     <svg
         viewBox="-52 -52 204 204"
@@ -113,7 +114,7 @@ interface AuthCardProps {
     onAuthenticated: () => void;
 }
 
-// card di login, registrazione e recupero password
+// One card for login, register and password recovery
 const AuthCard = ({type, view, previousView, open, leaving, onSwitch, onClose, onAuthenticated}: AuthCardProps) => {
     const {eyebrow, title, submitLabel} = AUTH_CONTENT[type];
 
@@ -219,14 +220,14 @@ const AuthCard = ({type, view, previousView, open, leaving, onSwitch, onClose, o
 
             <div className={`${type === 'register' ? 'mt-4' : 'mt-5'} flex flex-col gap-2 text-xs font-semibold`}>
                 <label>Email</label>
-                <input 
+                <input
                     type="email"
                     placeholder="nome@esempio.it"
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className={FIELD_CLASS}
-                    required 
+                    required
                 />
             </div>
 
@@ -236,8 +237,8 @@ const AuthCard = ({type, view, previousView, open, leaving, onSwitch, onClose, o
                         <label>Password</label>
 
                         {type === 'login' && (
-                            <button 
-                                type="button" 
+                            <button
+                                type="button"
                                 onClick={() => switchTo('recover')}
                                 className="cursor-pointer transition text-(--text)/60 hover:text-(--text)"
                             >
@@ -247,7 +248,7 @@ const AuthCard = ({type, view, previousView, open, leaving, onSwitch, onClose, o
                     </div>
 
                     <div className="relative flex items-center w-full">
-                        <input 
+                        <input
                             type={showPassword ? "text" : "password"}
                             placeholder="••••••••"
                             autoComplete={type === 'register' ? "new-password" : "current-password"}
@@ -275,7 +276,7 @@ const AuthCard = ({type, view, previousView, open, leaving, onSwitch, onClose, o
                             <div className="flex flex-col w-full gap-2">
                                 <label>Conferma password</label>
 
-                                <input 
+                                <input
                                     type={showConfirmPassword ? "text" : "password"}
                                     placeholder="••••••••"
                                     autoComplete="new-password"
@@ -323,8 +324,8 @@ const AuthCard = ({type, view, previousView, open, leaving, onSwitch, onClose, o
                         <span className="h-px flex-1 bg-(--text)/10" />
                     </div>
 
-                    <button 
-                        type="button" 
+                    <button
+                        type="button"
                         className="cursor-pointer rounded-xl border border-(--text)/10 bg-(--text)/8 py-3 text-sm font-bold transition hover:bg-(--text)/12"
                         onClick={handleGoogleLogin}
                     >
@@ -352,11 +353,12 @@ const LoginPage = () => {
     const [view, setView] = useState<View>('login');
     const [previousView, setPreviousView] = useState<View | null>(null);
     const [leaving, setLeaving] = useState(false);
-    
+
     const navigate = useNavigate();
     const leaveTimer = useRef<number | undefined>(undefined);
 
-   const [alreadySignedIn] = useState(() => auth.currentUser !== null);
+    // Read once: signing in here must not redirect before the exit animation
+    const [alreadySignedIn] = useState(() => auth.currentUser !== null);
 
     useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
 
@@ -394,7 +396,7 @@ const LoginPage = () => {
                 >
                     <h1 className="sr-only">Dynamic CS</h1>
 
-                    {/* Il nome di transizione  in uscita */}
+                    {/* Named only while leaving, so it can fly to the navbar */}
                     <div className={LOGO_ROW} style={{viewTransitionName: leaving ? LOGO_TRANSITION_NAME : undefined}}>
                         <Orbits className="size-[4.75em] scale-[.625] opacity-0 group-data-[open=true]:scale-100 group-data-[open=true]:opacity-100 group-data-[open=true]:delay-200" />
 
@@ -435,7 +437,7 @@ const LoginPage = () => {
                     Accedi o Registrati
                 </button>
 
-                {/* In uscita si toglie il "reveal": il wrapper torna alla posa di base (trasparente e un po' più in basso) con la sua transizione. */}
+                {/* Dropping the reveal classes on exit fades the cards out */}
                 <div className={`${CARDS_WRAPPER_BASE} ${CARDS_WRAPPER_TRANSITION} ${leaving ? '' : CARDS_WRAPPER_REVEAL}`}>
                     <AuthCard type="login" view={view} previousView={previousView} open={open} leaving={leaving} onSwitch={switchView} onClose={() => setOpen(false)} onAuthenticated={handleAuthenticated} />
                     <AuthCard type="register" view={view} previousView={previousView} open={open} leaving={leaving} onSwitch={switchView} onClose={() => setOpen(false)} onAuthenticated={handleAuthenticated} />

@@ -12,39 +12,39 @@ import {
     type CyberwareKey,
 } from "@/sheets/cyberpunkRed/utils/cyberpunkRedCyberware";
 import {CYBERWARE_LABELS} from "@/sheets/cyberpunkRed/utils/cyberpunkRedCyberwareLabels";
-import {useSheet} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetContext";
+import {useCyberpunkRedSheet} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetContext";
 import {removeAt, replaceAt} from "@/utils/list";
 import {SlotCount} from "@/sheets/cyberpunkRed/components/cyberpunkRedCyberwareGroupCard";
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
-// Numero dello slot, o intervallo se l'impianto ne occupa più di uno
+// Slot number, or a range for multi-slot implants
 const slotNumber = (start: number, span: number) => (span > 1 ? `${pad(start)}·${pad(start + span - 1)}` : pad(start));
 
 interface CyberwareDetailProps {
     cyberwareKey: CyberwareKey;
-    // Impianto aperto nel dettaglio; null mostra la lista degli slot della categoria
+    // Open implant; null shows the slot list
     itemIndex: number | null;
     onOpenItem: (index: number | null) => void;
     onClose: () => void;
 }
 
-// Pannello a destra della silhouette: lista degli slot della categoria, poi dettaglio di un impianto.
-// Le modifiche sono sempre attive: si tocca un impianto e lo si cambia lì.
+// Side panel: slot list of a category or implant detail; edits are always live
 const CyberwareDetail = ({cyberwareKey, itemIndex, onOpenItem, onClose}: CyberwareDetailProps) => {
-    const {sheet, update} = useSheet();
-    const group = getCyberwareGroup(sheet.cyberware, cyberwareKey);
+    const {sheet, updateInfo} = useCyberpunkRedSheet();
+    const group = getCyberwareGroup(sheet.sheetInfo.cyberware, cyberwareKey);
     const label = CYBERWARE_LABELS[cyberwareKey];
     const {cells} = group;
 
     const setCells = (next: CyberwareCell[]) =>
-        update((s) => ({...s, cyberware: {...s.cyberware, [cyberwareKey]: {...s.cyberware[cyberwareKey], cells: next}}}));
+        updateInfo((s) => ({...s, cyberware: {...s.cyberware, [cyberwareKey]: {...s.cyberware[cyberwareKey], cells: next}}}));
 
     const setInstalled = (installed: boolean) =>
-        update((s) => ({...s, cyberware: {...s.cyberware, [cyberwareKey]: {...s.cyberware[cyberwareKey], installed}}}));
+        updateInfo((s) => ({...s, cyberware: {...s.cyberware, [cyberwareKey]: {...s.cyberware[cyberwareKey], installed}}}));
 
     const item = itemIndex !== null ? cells[itemIndex] : null;
 
+    // Implant detail
     if (itemIndex !== null && item) {
         const start = layoutCells(cells, group.base)[itemIndex].start;
 
@@ -78,29 +78,29 @@ const CyberwareDetail = ({cyberwareKey, itemIndex, onOpenItem, onClose}: Cyberwa
 
                     <div className="cw-fields">
                         {item.image && <img className="cw-item-image" src={item.image} alt={item.name}/>}
-                        <TextField 
-                            label="Nome" 
-                            value={item.name} 
+                        <TextField
+                            label="Nome"
+                            value={item.name}
                             onChange={(name) => patch({name})}
                         />
 
-                        <TextField 
-                            label="Data" 
+                        <TextField
+                            label="Data"
                             value={item.date}
                             onChange={(date) => patch({date})}
                         />
 
-                        <TextField 
-                            label="Descrizione" 
-                            value={item.description} 
+                        <TextField
+                            label="Descrizione"
+                            value={item.description}
                             multiline
-                            placeholder="Info varie sull'impianto" 
+                            placeholder="Info varie sull'impianto"
                             onChange={(description) => patch({description})}
                         />
 
-                        <TextField 
-                            label="URL immagine" 
-                            value={item.image ?? ""} 
+                        <TextField
+                            label="URL immagine"
+                            value={item.image ?? ""}
                             placeholder="https://..."
                             onChange={(image) => patch({image: image || undefined})}
                         />
@@ -108,22 +108,22 @@ const CyberwareDetail = ({cyberwareKey, itemIndex, onOpenItem, onClose}: Cyberwa
                         <div className="grid gap-1">
                             <span className="fieldLabelClass">Slot occupati</span>
                             <div className="cw-stepper">
-                                <button 
-                                    type="button" 
-                                    className="cw-button" 
+                                <button
+                                    type="button"
+                                    className="cw-button"
                                     aria-label="Meno slot"
-                                    disabled={item.span <= 1} 
+                                    disabled={item.span <= 1}
                                     onClick={() => setSpan(item.span - 1)}
                                 >
                                     <MinusIcon size={14} aria-hidden="true"/>
                                 </button>
 
                                 <strong aria-live="polite">{item.span}</strong>
-                                <button 
-                                    type="button" 
-                                    className="cw-button" 
+                                <button
+                                    type="button"
+                                    className="cw-button"
                                     aria-label="Più slot"
-                                    disabled={item.span >= MAX_ITEM_SPAN} 
+                                    disabled={item.span >= MAX_ITEM_SPAN}
                                     onClick={() => setSpan(item.span + 1)}
                                 >
                                     <PlusIcon size={14} aria-hidden="true"/>
@@ -142,6 +142,7 @@ const CyberwareDetail = ({cyberwareKey, itemIndex, onOpenItem, onClose}: Cyberwa
         );
     }
 
+    // Slot list
     const install = (index: number) => {
         setCells(replaceAt<CyberwareCell>(cells, index, createBlankItem()));
         onOpenItem(index);
@@ -188,10 +189,10 @@ const CyberwareDetail = ({cyberwareKey, itemIndex, onOpenItem, onClose}: Cyberwa
                         <div className="cw-rows" data-locked={group.locked}>
                             {layoutCells(cells, group.base).map(({index, item: cell, start, span, extra}) =>
                                 cell ? (
-                                    <button 
-                                        key={index} 
-                                        type="button" 
-                                        className="cw-row cw-row--item" 
+                                    <button
+                                        key={index}
+                                        type="button"
+                                        className="cw-row cw-row--item"
                                         data-extra={extra}
                                         onClick={() => onOpenItem(index)}
                                     >

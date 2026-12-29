@@ -1,21 +1,21 @@
 import type {LabeledField} from "@/types/sheet";
-import {useSheet} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetContext";
+import {useCyberpunkRedSheet} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetContext";
 import {DynamicFieldsSection, FieldsSection} from "@/components/common/fields/FieldsSection";
 
-// Aspetto del personaggio: moda a campi estendibili (sopra, sotto, giacca...) e descrizione fisica
+// Appearance tab: extendable fashion fields and physical description
 const AppearancePanel = () => {
-    const {sheet, update} = useSheet();
-    const {appearance} = sheet;
+    const {sheet, updateInfo} = useCyberpunkRedSheet();
+    const {appearance} = sheet.sheetInfo;
 
-    const setFashion = (fashion: LabeledField[]) => update((s) => (
+    const setFashion = (fashion: LabeledField[]) => updateInfo((s) => (
         {...s, appearance: {...s.appearance, fashion}}
     ));
 
     return (
         <div className="grid gap-3">
-            <DynamicFieldsSection 
-                title="Moda" 
-                fields={appearance.fashion} 
+            <DynamicFieldsSection
+                title="Moda"
+                fields={appearance.fashion}
                 onChange={setFashion}
                 className="border-[3px]"
             />
@@ -27,7 +27,7 @@ const AppearancePanel = () => {
                 fields={[{
                     label: "Descrizione fisica",
                     value: appearance.physicalDescription,
-                    onChange: (physicalDescription) => update(
+                    onChange: (physicalDescription) => updateInfo(
                         (s) => ({...s, appearance: {...s.appearance, physicalDescription}})
                     ),
                 }]}

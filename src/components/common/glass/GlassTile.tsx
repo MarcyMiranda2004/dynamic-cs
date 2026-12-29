@@ -1,5 +1,6 @@
 import type {CSSProperties, ElementType, HTMLAttributes, ReactNode} from "react";
 
+// Base glass panel; accent sets the glow color
 type GlassTag = "div" | "section" | "article" | "aside" | "li" | "button";
 
 interface GlassTileProps extends HTMLAttributes<HTMLElement> {

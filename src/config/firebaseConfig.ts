@@ -6,7 +6,7 @@ import {
   persistentMultipleTabManager,
 } from 'firebase/firestore';
 
-// #region Initialization config
+// #region Setup
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -17,7 +17,6 @@ const firebaseConfig = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 // #endregion
 
@@ -27,6 +26,7 @@ export const user = auth.currentUser;
 
 export const logout = () => signOut(auth);
 
+// Popup in dev, redirect in production
 export const googleLogin = () => {
   const provider = new GoogleAuthProvider();
 
@@ -60,26 +60,17 @@ export const updateAvatar = async (avatarUrl: string) => {
   if (!user) throw new Error("Utente non autenticato");
   await updateProfile(user!, {photoURL: avatarUrl})
 };
-
-// export const updatePhoto = async (user) => {
-//   await updateProfile(auth.currentUser!, {photoURL: })
-// };
 // #endregion
 
-// #region Base DB and Storage
-// Cache offline on IndexedDB
+// #region Database
+// Offline cache in IndexedDB, shared across tabs
 const tabManager = {tabManager: persistentMultipleTabManager()};
 const localCache = {localCache: persistentLocalCache(tabManager)};
 
 export const db = initializeFirestore(app, localCache);
 // #endregion
 
-// #region Firestore
-
-// #endregion
-
-// #region Error Handling
-// messaggi di errore tradotti
+// #region Auth errors
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
   'auth/invalid-credential': 'Email o password non corretti.',
   'auth/invalid-login-credentials': 'Email o password non corretti.',
@@ -97,6 +88,7 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   'auth/registration-not-matching-password': "Le password non coincidono"
 };
 
+// User closed the popup: show nothing
 const SILENT_AUTH_ERRORS = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'];
 
 export const getAuthErrorMessage = (error: unknown): string | null => {

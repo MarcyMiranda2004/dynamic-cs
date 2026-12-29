@@ -1,7 +1,7 @@
-/* Animazioni e relative variabili di tema (utility animate-*). Ogni blocco @theme è diviso in generico e per scheda. */
+/* Animations (animate-* utilities): shared, login and per sheet */
 
 @theme {
-  /* #region Generico: comparse di modali, pannelli e tab */
+  /* Shared: modals, panels, tabs */
   --animate-fade-in: cpr-fade-in 0.18s ease both;
   --animate-fade-out: cpr-fade-out 0.18s ease both;
   --animate-tab-in: cpr-tab-in 0.3s ease both;
@@ -16,14 +16,13 @@
       scale: 1;
       opacity: 1;
     }
-  }  
-  /* #endregion */
+  }
 
-  /* #region Login: orbite del logo */
+  /* Login: logo orbits */
   --animate-orbit-cw: dcs-orbit-cw 16s linear infinite;
   --animate-orbit-ccw: dcs-orbit-ccw 24s linear infinite;
 
-  /* Comparsa del logo lettera per lettera */
+  /* Logo appears letter by letter */
   --animate-letter-in: dcs-letter-in 0.22s cubic-bezier(.2, .8, .2, 1) both;
 
   @keyframes dcs-letter-in {
@@ -45,7 +44,7 @@
     to { transform: rotate(-360deg); }
   }
 
-  /* Animazione delle card i login e registrazione che passano una sotto l'altra*/
+  /* Auth cards swapping one under the other */
   --animate-card-out: dcs-card-out 0.55s linear both;
   --animate-card-in: dcs-card-in 0.55s linear both;
 
@@ -122,14 +121,13 @@
       z-index: 3;
     }
   }
-  /* #endregion */
 
-  /* #region Scheda Cyberpunk Red: accensione del monitor, righe di terminale, cursore */
+  /* Cyberpunk Red: monitor power-on, terminal lines, cursor */
   --animate-modal-in: cpr-modal-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-term-line: cpr-term-line 0.3s ease both;
   --animate-blink: cpr-blink 1s steps(1) infinite;
 
-  /* Accensione del monitor: il pannello si apre in verticale */
+  /* Monitor power-on: panel opens vertically */
   @keyframes cpr-modal-in {
     0% { opacity: 0; transform: scale(1, 0.02); filter: brightness(2); }
     45% { opacity: 1; transform: scale(1, 1.02); }
@@ -145,7 +143,8 @@
     50% { opacity: 0; }
   }
 
-    @keyframes cpr-fade-in {
+  /* Used by the shared fade and tab animations above */
+  @keyframes cpr-fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
   }
@@ -159,13 +158,9 @@
     from { opacity: 0; transform: translateY(0.3333rem); }
     to { opacity: 1; transform: none; }
   }
-  /* #endregion */
 }
 
-/* #region Transizione login → home (View Transitions API)
- root: dissolvenza dell'intera pagina (login che sfuma, home che compare)
- dcs-logo: il logo che dal centro scorre e si rimpicciolisce fino allo slot della navbar, dove si fonde con il logo DCS
- */
+/* Login to home transition (View Transitions API): page cross-fade, logo flies to the navbar */
 html[data-vt="login-home"]::view-transition-group(root) {
   animation-duration: 0.85s;
   animation-timing-function: ease;
@@ -181,13 +176,13 @@ html[data-vt="login-home"]::view-transition-old(dcs-logo) {
   mix-blend-mode: normal;
 }
 
-/* Il logo della navbar (slot di arrivo) compare mentre quello del login sfuma */
+/* Navbar logo fades in while the login one fades out */
 html[data-vt="login-home"]::view-transition-new(dcs-logo) {
   animation: dcs-logo-vt-in 1.1s linear both;
   mix-blend-mode: normal;
 }
 
-/* sfumatura del logo durante la transizione: uno esce, l'altro entra negli ultimi istanti */
+/* Logo swap happens in the last moments */
 @keyframes dcs-logo-vt-out {
   0%, 70% { opacity: 1; }
   100% { opacity: 0; }
@@ -198,7 +193,7 @@ html[data-vt="login-home"]::view-transition-new(dcs-logo) {
   100% { opacity: 1; }
 }
 
-/* dissolvenza senza animazione del logo per i browser che non supportano il View Transition API */
+/* Reduced motion: quick fade, no logo flight */
 html[data-vt="login-home-reduced"]::view-transition-group(root) {
   animation-duration: 0.2s;
 }
@@ -206,7 +201,6 @@ html[data-vt="login-home-reduced"]::view-transition-group(root) {
 html[data-vt="login-home-reduced"]::view-transition-group(dcs-logo) {
   display: none;
 }
-/* #endregion */
 
 @media (prefers-reduced-motion: reduce) {
   .animate-card-out, .animate-card-in {

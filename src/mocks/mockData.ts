@@ -1,6 +1,7 @@
 import type {CharacterSummary} from "@/types/characters";
 import type {UserDoc} from "@/types/global-types";
 
+// Fake data until characters are saved for real
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const daysAgo = (days: number) => new Date(Date.now() - days * DAY_MS).toISOString();

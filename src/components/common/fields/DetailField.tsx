@@ -10,7 +10,7 @@ interface DetailFieldProps {
     clampClassName?: string;
 };
 
-// Testo lungo: nella scheda mostra solo l'inizio. Cliccare il campo apre il testo completo, modificabile, in un modale
+// Long text: preview on the sheet, full editing in a modal
 const DetailField = ({label, value, onChange, clampClassName}: DetailFieldProps) => {
     const [open, setOpen] = useState(false);
 

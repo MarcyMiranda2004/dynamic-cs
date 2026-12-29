@@ -1,4 +1,4 @@
-// Silhouette del corpo (SVG 329 × 758). Il path è in unità 10× con asse Y invertito
+// Body silhouette (SVG 329 x 758). Path uses 10x units with an inverted Y axis
 export const BODY_VIEWBOX = "0 0 329 758";
 
 export const BODY_PATH = `M1545 7420 c-89 -36 -125 -69 -168 -150 -36 -70 -39 -83 -44 -180 -4

@@ -1,13 +1,12 @@
 import {useEffect, useRef, useState} from "react";
 import {getCyberwareGroup, type CyberwareKey} from "@/sheets/cyberpunkRed/utils/cyberpunkRedCyberware";
-import {useSheet} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetContext";
+import {useCyberpunkRedSheet} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetContext";
 import BodySilhouette from "@/sheets/cyberpunkRed/components/cyberpunkRedBodySilhouette";
 import CyberwareDetail from "@/sheets/cyberpunkRed/components/cyberpunkRedCyberwareDetail";
 import CyberwareGroupCard, {type CyberwareSide} from "@/sheets/cyberpunkRed/components/cyberpunkRedCyberwareGroupCard";
 import "@/sheets/cyberpunkRed/style/cyberpunkRedCyberware.css";
 
-// Posizione delle categorie nella vista totale, come sulla scheda cartacea: colonna a sinistra e a destra
-// del corpo, e colonna laterale per i cyberware senza componente base. L'ordine è anche quello su schermi stretti.
+// Card positions as on the paper sheet (aside = no base component); also the order on small screens
 const PLACEMENT: Record<CyberwareKey, {side: CyberwareSide; row: number}> = {
     neuralLink: {side: "left", row: 1},
     cyberAudioSystem: {side: "right", row: 1},
@@ -24,7 +23,7 @@ const PLACEMENT: Record<CyberwareKey, {side: CyberwareSide; row: number}> = {
 };
 const GROUP_KEYS = Object.keys(PLACEMENT) as CyberwareKey[];
 
-// La modalità compatta è una preferenza del dispositivo, non della scheda
+// Compact mode is a device preference, not sheet data
 const COMPACT_STORAGE_KEY = "cpr.cyberware.compact";
 
 const readCompact = () => {
@@ -39,12 +38,13 @@ const writeCompact = (compact: boolean) => {
     try {
         localStorage.setItem(COMPACT_STORAGE_KEY, compact ? "1" : "0");
     } catch {
-        // Storage non disponibile: la preferenza vale solo per questa sessione
+        // No storage: the preference lasts for this session only
     }
 };
 
+// Cyberware tab: body silhouette, category cards and detail panel
 const CyberwarePanel = () => {
-    const {sheet} = useSheet();
+    const {sheet} = useCyberpunkRedSheet();
     const [compact, setCompact] = useState(readCompact);
     const [isOpen, setIsOpen] = useState(false);
     const [view, setView] = useState<{key: CyberwareKey; item: number | null}>({key: "neuralLink", item: null});
@@ -57,6 +57,7 @@ const CyberwarePanel = () => {
         setIsOpen(true);
     };
 
+    // --cw-shift: how far the figure slides left when a category is open
     useEffect(() => {
         const stage = stageRef.current;
         const figure = figureRef.current;
@@ -71,10 +72,11 @@ const CyberwarePanel = () => {
         measure();
         const observer = new ResizeObserver(measure);
         observer.observe(stage);
-        
+
         return () => observer.disconnect();
     }, []);
 
+    // Escape goes back one level: implant, then panel
     useEffect(() => {
         if (!isOpen) return;
 
@@ -116,7 +118,7 @@ const CyberwarePanel = () => {
                         {GROUP_KEYS.map((key) => (
                             <CyberwareGroupCard
                                 key={key}
-                                group={getCyberwareGroup(sheet.cyberware, key)}
+                                group={getCyberwareGroup(sheet.sheetInfo.cyberware, key)}
                                 compact={compact}
                                 side={PLACEMENT[key].side}
                                 row={PLACEMENT[key].row}

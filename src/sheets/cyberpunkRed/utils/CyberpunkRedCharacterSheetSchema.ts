@@ -2,18 +2,18 @@ import type {BaseSheet, LabeledField} from "@/types/sheet";
 import type {CyberwareSection} from "@/sheets/cyberpunkRed/utils/cyberpunkRedCyberware";
 import type {NetrunnerSection} from "@/sheets/cyberpunkRed/utils/cyberpunkRedProgram";
 
-// #region Statistiche
+// #region Stats
 export interface Stats {
-    int: number;   // INT
-    ref: number;   // RIF (Riflessi)
-    dex: number;   // DES (Destrezza)
-    tech: number;  // TEC (Tecnica)
-    cool: number;  // CAR (Carisma)
-    will: number;  // VOL (Volontà)
-    luck: number;  // FOR (Fortuna)
-    move: number;  // VEL (Velocità)
-    body: number;  // FIS (Fisico)
-    emp: number;   // EMP (Empatia)
+    int: number;
+    ref: number;
+    dex: number;
+    tech: number;
+    cool: number;
+    will: number;
+    luck: number;
+    move: number;
+    body: number;
+    emp: number;
 }
 
 export type StatKey = keyof Stats;
@@ -32,22 +32,22 @@ export const STAT_LABELS: Record<StatKey, string> = {
 };
 // #endregion
 
-// #region Abilità
+// #region Skills
 export interface SkillValue {
-    level: number;               // LIV
-    stat: number;                // STAT: valore dell'attributo collegato
-    base: number;                // BASE: level + stat
-    specializations?: string[];  // sottovoci (es. Casa, Streetslang)
+    level: number;
+    stat: number; // linked stat value
+    base: number; // level + stat
+    specializations?: string[]; // sub-entries, e.g. languages
 }
 
-// Catalogo delle abilità
+// Skill catalog: `multiplier` marks double cost skills
 export const SKILL_DEFS = {
-    // #region Abilità artistiche
+    // #region Artistic
     music: {label: "Musica", stat: "tech", group: "artistic", slots: 2},
     acting: {label: "Recitare", stat: "cool", group: "artistic"},
     // #endregion
 
-    // #region Abilità di attenzione
+    // #region Attention
     concentration: {label: "Concentrazione", stat: "will", group: "attention"},
     lipReading: {label: "Leggere le Labbra", stat: "int", group: "attention"},
     hideAndSearch: {label: "Nascondere/Trovare Oggetti", stat: "int", group: "attention"},
@@ -55,7 +55,7 @@ export const SKILL_DEFS = {
     tracking: {label: "Seguire Tracce", stat: "int", group: "attention"},
     // #endregion
 
-    // #region Combattimento a distanza
+    // #region Ranged combat
     heavyWeapons: {label: "Armi Pesanti", stat: "ref", group: "ranged", multiplier: 2},
     shoulderArms: {label: "Armi a Spalla", stat: "ref", group: "ranged"},
     autofire: {label: "Fuoco Automatico", stat: "ref", group: "ranged", multiplier: 2},
@@ -63,21 +63,21 @@ export const SKILL_DEFS = {
     bow: {label: "Tiro con l'Arco", stat: "ref", group: "ranged"},
     // #endregion
 
-    // #region Combattimento ravvicinato
+    // #region Melee combat
     meleeWeapons: {label: "Armi da Mischia", stat: "dex", group: "melee"},
     martialArts: {label: "Arti Marziali", stat: "dex", group: "melee", multiplier: 2},
     evasion: {label: "Elusione", stat: "dex", group: "melee"},
     brawling: {label: "Rissa", stat: "dex", group: "melee"},
     // #endregion
 
-    // #region Abilità di controllo
+    // #region Control
     riding: {label: "Cavalcare", stat: "ref", group: "control"},
     drive: {label: "Guidare", stat: "ref", group: "control"},
     aircraftPilot: {label: "Pilotare Aeromobili", stat: "ref", group: "control", multiplier: 2},
     boatPilot: {label: "Pilotare Imbarcazioni", stat: "ref", group: "control"},
     // #endregion
 
-    // #region Abilità fisiche
+    // #region Physical
     athletics: {label: "Atletica", stat: "dex", group: "physical"},
     contortionism: {label: "Contorsionismo", stat: "dex", group: "physical"},
     dance: {label: "Danza", stat: "dex", group: "physical"},
@@ -86,7 +86,7 @@ export const SKILL_DEFS = {
     endurance: {label: "Tempra", stat: "will", group: "physical"},
     // #endregion
 
-    // #region Abilità d'istruzione
+    // #region Education
     animalHandling: {label: "Allevamento", stat: "int", group: "education"},
     archivist: {label: "Archivistica", stat: "int", group: "education"},
     bureaucracy: {label: "Burocrazia", stat: "int", group: "education"},
@@ -105,7 +105,7 @@ export const SKILL_DEFS = {
     tactics: {label: "Tattica", stat: "int", group: "education"},
     // #endregion
 
-    // #region Abilità sociali
+    // #region Social
     trading: {label: "Commercio", stat: "cool", group: "social"},
     conversation: {label: "Conversazione", stat: "emp", group: "social"},
     bribery: {label: "Corrompere", stat: "cool", group: "social"},
@@ -117,7 +117,7 @@ export const SKILL_DEFS = {
     sensitivity: {label: "Sensibilità", stat: "emp", group: "social"},
     // #endregion
 
-    // #region Abilità tecniche
+    // #region Technical
     fineArts: {label: "Belle Arti", stat: "tech", group: "technical"},
     pickpocket: {label: "Borseggiare", stat: "tech", group: "technical"},
     cybertech: {label: "Cybertecnologia", stat: "tech", group: "technical"},
@@ -140,11 +140,10 @@ export type SkillKey = keyof typeof SKILL_DEFS;
 export type Skills = Record<SkillKey, SkillValue>;
 // #endregion
 
-// #region Personaggio e salute
+// #region Character and health
 export interface CharacterInfo {
     playerName: string;
     alias: string;
-    tag: string;
     role: string;
     roleAbility: {name: string; rank: number};
     reputation: {
@@ -157,104 +156,103 @@ export interface CharacterInfo {
 }
 
 export interface Health {
-    currentHitPoints: number;   // Punti Ferita attuali
-    maxHitPoints: number;       // PF_Max
-    seriouslyWounded: number;   // Ferito Gravemente
-    deathSave: number;          // Tiro della Morte
-    currentHumanity: number;    // Umanità attuale
-    maxHumanity: number;        // Umanità_Max
-    criticalInjuries: string;   // Ferite Critiche
-    dependencies: string;       // Dipendenze
+    currentHitPoints: number;
+    maxHitPoints: number;
+    seriouslyWounded: number;
+    deathSave: number;
+    currentHumanity: number;
+    maxHumanity: number;
+    criticalInjuries: string;
+    dependencies: string;
 }
 // #endregion
 
-// #region Armi e armature
+// #region Weapons and armor
 export interface ArmorSlot {
-    name: string;         // Nome del pezzo di protezione
-    armorValue: number;   // PA
-    penalty: number;      // Penalità: applicata a RIF, DES e VEL
+    name: string;
+    armorValue: number; // SP
+    penalty: number; // meant for REF, DEX and MOVE
 }
 
 export interface Armor {
-    head: ArmorSlot;     // Testa
-    body: ArmorSlot;     // Corpo
-    shield: ArmorSlot;   // Scudo
+    head: ArmorSlot;
+    body: ArmorSlot;
+    shield: ArmorSlot;
 }
 
 export interface Weapon {
-    name: string;        // Arma
-    damage: string;      // DAN, es. "2d6"
-    shots: string;       // Colpi
-    rof: string;         // CF, Cadenza di Fuoco
-    ammo: string;        // Munizioni, es. "12 / 24"
-    notes: string;       // Note
+    name: string;
+    damage: string; // e.g. "2d6"
+    shots: string;
+    rof: string; // rate of fire
+    ammo: string; // e.g. "12 / 24"
+    notes: string;
 }
 // #endregion
 
 // #region Background
-// Amico o storia d'amore: nome, legame con il personaggio e dettaglio libero
+// Friend or tragic love story
 export interface Relation {
-    name: string;     // Nome
-    bond: string;     // Legame
-    details: string;  // Dettaglio
+    name: string;
+    bond: string;
+    details: string;
 }
 
 export interface Enemy {
-    who: string;           // Chi?
-    why: string;           // Perché?
-    canTrigger: string;    // Cosa Può Scatenarti Contro?
-    whatHappens: string;   // Cosa Accadrà?
+    who: string;
+    why: string;
+    canTrigger: string;
+    whatHappens: string;
 }
 
 export interface Background {
-    originCulture: string;          // Cultura di Origine
-    personality: string;            // Personalità
-    clothingStyle: string;          // Stile di Abbigliamento
-    hairstyle: string;              // Taglio di Capelli
-    valuesMost: string;             // A Cosa Dai Più Valore?
-    providesForOthers: string;      // Cosa Provi per gli Altri?
-    personCaresMost: string;        // Persona a Cui Tieni di Più
-    objectCaresMost: string;        // Oggetto a Cui Tieni di Più
-    familyBackground: string;       // Background Familiare
-    childhood: string;              // La Tua Infanzia
-    familyCrisis: string;           // Crisi Familiare
-    lifeGoal: string;               // Scopo nella Vita
-    friends: Relation[];            // Amici
-    tragicLoveStories: Relation[];  // Tragiche Storie d'Amore
-    enemies: Enemy[];               // Nemici (4 righe)
-    housing: string;                // Alloggio
-    rent: string;                   // Affitto
-    lifestyle: string;              // Stile di Vita
-    roleBackground: LabeledField[]; // Background di Ruolo: campi etichetta/valore
-    description: string;            // Descrizione libera del personaggio
+    originCulture: string;
+    personality: string;
+    clothingStyle: string;
+    hairstyle: string;
+    valuesMost: string;
+    providesForOthers: string;
+    personCaresMost: string;
+    objectCaresMost: string;
+    familyBackground: string;
+    childhood: string;
+    familyCrisis: string;
+    lifeGoal: string;
+    friends: Relation[];
+    tragicLoveStories: Relation[];
+    enemies: Enemy[];
+    housing: string;
+    rent: string;
+    lifestyle: string;
+    roleBackground: LabeledField[];
+    description: string;
 }
 // #endregion
 
-// #region Aspetto
-// Moda (sopra, sotto, giacca...) come campi etichetta/valore estendibili, più la descrizione fisica
+// #region Appearance
 export interface Appearance {
     fashion: LabeledField[];
     physicalDescription: string;
 }
 // #endregion
 
-// #region Equipaggiamento
+// #region Equipment
 export interface EquipmentItem {
-    item: string;          // Equipaggiamento
-    description: string;   // Descrizione mostrata al click
-    notes: string;         // Note
-    image?: string;        // URL immagine opzionale
+    item: string;
+    description: string;
+    notes: string;
+    image?: string; // optional URL
 }
 
 export interface Equipment {
     items: EquipmentItem[];
-    money: number;       // Denaro
+    money: number;
 }
 // #endregion
 
-// #region Scheda completa
-export interface CyberpunkRedCharacterSheetSchema extends BaseSheet {
-    gameSystem: "Cyberpunk Red";
+// #region Full sheet
+// Cyberpunk RED game data, stored in sheetInfo
+export interface CyberpunkRedSheetInfo {
     character: CharacterInfo;
     stats: Stats;
     statsBoost: Partial<Stats>;
@@ -268,4 +266,6 @@ export interface CyberpunkRedCharacterSheetSchema extends BaseSheet {
     cyberware: CyberwareSection;
     netrunner: NetrunnerSection;
 }
+
+export type CyberpunkRedCharacterSheetSchema = BaseSheet<"cyberpunk-red", CyberpunkRedSheetInfo>;
 // #endregion

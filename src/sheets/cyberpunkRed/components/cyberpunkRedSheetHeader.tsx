@@ -7,22 +7,24 @@ import PanelHeading from "@/components/common/elements/PanelHeading";
 import {EditButton} from "@/components/common/elements/SectionButtons";
 import {NumberField, TextField} from "@/components/common/fields/EditableField";
 import {STAT_LABELS, type CharacterInfo, type Health, type StatKey} from "@/sheets/cyberpunkRed/utils/CyberpunkRedCharacterSheetSchema";
-import {useSheet} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetContext";
+import {useCyberpunkRedSheet} from "@/sheets/cyberpunkRed/utils/cyberpunkRedSheetContext";
 
 const STAT_KEYS = Object.keys(STAT_LABELS) as StatKey[];
 
 type HeaderModal = "portrait" | "reputation" | "identity" | "notes" | "stats" | "health";
 
+// #region Summary
+// Sheet header: portrait, reputation, identity, notes, stats and health
 const SheetHeader = () => {
-    const {sheet, update} = useSheet();
-    const {character, health, stats} = sheet;
+    const {sheet, update, updateInfo} = useCyberpunkRedSheet();
+    const {character, health, stats} = sheet.sheetInfo;
     const [open, setOpen] = useState<HeaderModal | null>(null);
 
-    const patchCharacter = (patch: Partial<CharacterInfo>) => update(
+    const patchCharacter = (patch: Partial<CharacterInfo>) => updateInfo(
         (s) => ({...s, character: {...s.character, ...patch}})
     );
 
-    const patchHealth = (patch: Partial<Health>) => update(
+    const patchHealth = (patch: Partial<Health>) => updateInfo(
         (s) => ({...s, health: {...s.health, ...patch}})
     );
 
@@ -32,7 +34,7 @@ const SheetHeader = () => {
 
     return (
         <header className="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.35fr)_minmax(0,0.9fr)_minmax(0,0.9fr)] xl:grid-rows-[auto_auto] xl:items-stretch">
-            {/* Ritratto in cima e reputazione sotto, nella stessa colonna: niente vuoto tra le due card */}
+            {/* Portrait and reputation share a column to avoid a gap between them */}
             <div className="grid content-start gap-3 xl:col-start-1 xl:row-span-2 xl:row-start-1 xl:grid-rows-[minmax(0,1fr)_auto]">
                 <button
                     type="button"
@@ -43,7 +45,7 @@ const SheetHeader = () => {
                     {character.portraitUrl ? (
                         <img
                             src={character.portraitUrl}
-                            alt={character.tag ? `Ritratto di ${character.tag}` : "Ritratto del personaggio"}
+                            alt={sheet.name ? `Ritratto di ${sheet.name}` : "Ritratto del personaggio"}
                             className="absolute inset-0 size-full object-cover object-top"
                         />
                     ) : (
@@ -76,8 +78,8 @@ const SheetHeader = () => {
                 <div className="grid grid-cols-2 gap-2">
                     <InlineTextField
                         label="Nome personaggio"
-                        value={character.tag}
-                        onChange={(tag) => patchCharacter({tag})}
+                        value={sheet.name}
+                        onChange={(name) => update((s) => ({...s, name}))}
                     />
 
                     <InlineTextField
@@ -141,7 +143,7 @@ const SheetHeader = () => {
                                 value={stats[key]}
                                 centered
                                 className="font-mono text-[1.6rem] leading-none font-bold max-sm:text-[1.3rem]"
-                                onChange={(value) => update((s) => ({...s, stats: {...s.stats, [key]: value}}))}
+                                onChange={(value) => updateInfo((s) => ({...s, stats: {...s.stats, [key]: value}}))}
                             />
                         </div>
                     ))}
@@ -223,17 +225,19 @@ const SheetHeader = () => {
     );
 };
 export default SheetHeader;
+// #endregion
 
-// Modale di una sezione del riepilogo: i campi leggono e scrivono direttamente la scheda
+// #region Modal
+// Modal of one header section; fields edit the sheet directly
 const HeaderModalView = ({kind, onClose}: {kind: HeaderModal; onClose: () => void}) => {
-    const {sheet, update} = useSheet();
-    const {character, health, stats} = sheet;
+    const {sheet, update, updateInfo} = useCyberpunkRedSheet();
+    const {character, health, stats} = sheet.sheetInfo;
 
-    const patchCharacter = (patch: Partial<CharacterInfo>) => update(
+    const patchCharacter = (patch: Partial<CharacterInfo>) => updateInfo(
         (s) => ({...s, character: {...s.character, ...patch}})
     );
 
-    const patchHealth = (patch: Partial<Health>) => update(
+    const patchHealth = (patch: Partial<Health>) => updateInfo(
         (s) => ({...s, health: {...s.health, ...patch}})
     );
 
@@ -282,8 +286,8 @@ const HeaderModalView = ({kind, onClose}: {kind: HeaderModal; onClose: () => voi
                     <div className="grid gap-3 sm:grid-cols-2">
                         <TextField
                             label="Nome personaggio"
-                            value={character.tag}
-                            onChange={(tag) => patchCharacter({tag})}
+                            value={sheet.name}
+                            onChange={(name) => update((s) => ({...s, name}))}
                         />
 
                         <TextField
@@ -346,7 +350,7 @@ const HeaderModalView = ({kind, onClose}: {kind: HeaderModal; onClose: () => voi
                                 key={key}
                                 label={STAT_LABELS[key]}
                                 value={stats[key]}
-                                onChange={(value) => update((s) => ({...s, stats: {...s.stats, [key]: value}}))}
+                                onChange={(value) => updateInfo((s) => ({...s, stats: {...s.stats, [key]: value}}))}
                             />
                         ))}
                     </div>
@@ -411,3 +415,4 @@ const HeaderModalView = ({kind, onClose}: {kind: HeaderModal; onClose: () => voi
             );
     }
 };
+// #endregion

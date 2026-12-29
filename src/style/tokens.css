@@ -1,4 +1,4 @@
-/* #region Base Palette */
+/* Base palette */
 :root {
   --text: var(--surface-dark);
   --text-h: #2e303a;
@@ -29,9 +29,8 @@
     font-size: 13.33px;
   }
 }
-/* #endregion */
 
-/* #region Dark Theme Palette */
+/* Dark theme */
 :root[data-theme="dark"] {
   --text: var(--surface-light);
   --text-h: #e5e4e7;
@@ -58,9 +57,8 @@
 :root[data-theme="dark"] #social .button-icon {
   filter: invert(1) brightness(2);
 }
-/* #endregion */
 
-/* #region Grays Light Theme */
+/* Light theme grays */
 :root {
   --gray-50: #F4F7FA;
   --gray-100: #eef1f4;
@@ -73,9 +71,8 @@
   --gray-800: #212529;
   --gray-900: #1a1a1a;
 }
-/* #endregion */
 
-/* #region Neutrals */
+/* Neutrals */
 :root {
   --surface-light: #ededed;
   --surface-dark: #14161a;
@@ -85,16 +82,15 @@
   --neutral-black: var(--surface-dark);
   --neutral-overlay: var(--surface-dark);
   --neutral-overlay-fg: var(--surface-light);
-  --neutral-scrim: color-mix(in srgb, var(--neutral-black) 60%, transparent);      /* sfondo dei modali */
-  --neutral-well: color-mix(in srgb, var(--neutral-black) 25%, transparent);       /* fondo degli incavi */
-  --neutral-inset: color-mix(in srgb, var(--neutral-black) 12%, transparent);      /* ombra interna */
-  --neutral-glint: color-mix(in srgb, var(--neutral-white) 8%, transparent);       /* filetto chiaro */
-  --neutral-line-light: color-mix(in srgb, var(--neutral-white) 15%, transparent); /* bordo chiaro su scuro */
-  --neutral-scan: color-mix(in srgb, var(--neutral-white) 2.5%, transparent);      /* linee di scansione */
+  --neutral-scrim: color-mix(in srgb, var(--neutral-black) 60%, transparent);      /* Modal backdrop */
+  --neutral-well: color-mix(in srgb, var(--neutral-black) 25%, transparent);       /* Recessed areas */
+  --neutral-inset: color-mix(in srgb, var(--neutral-black) 12%, transparent);      /* Inner shadow */
+  --neutral-glint: color-mix(in srgb, var(--neutral-white) 8%, transparent);       /* Light hairline */
+  --neutral-line-light: color-mix(in srgb, var(--neutral-white) 15%, transparent); /* Light border on dark */
+  --neutral-scan: color-mix(in srgb, var(--neutral-white) 2.5%, transparent);      /* Scanlines */
 }
-/* #endregion */
 
-/* #region Red Scale */
+/* Red scale */
 :root {
   --dcs-red-50: color-mix(in srgb, var(--dcs-red-700) 6%, var(--neutral-white));
   --dcs-red-100: color-mix(in srgb, var(--dcs-red-700) 12%, var(--neutral-white));
@@ -103,16 +99,15 @@
   --dcs-red-400: color-mix(in srgb, var(--dcs-red-700) 60%, var(--neutral-white));
   --dcs-red-500: color-mix(in srgb, var(--dcs-red-700) 80%, var(--neutral-white));
   --dcs-red-600: color-mix(in srgb, var(--dcs-red-700) 90%, var(--neutral-white));
-  --dcs-red-700: #991439; /* main app color */
+  --dcs-red-700: #991439; /* Main app color */
   --dcs-red-800: color-mix(in srgb, var(--dcs-red-700) 85%, var(--neutral-black));
   --dcs-red-900: color-mix(in srgb, var(--dcs-red-700) 65%, var(--neutral-black));
 
   --dcs-primary: var(--dcs-red-700);
   --dcs-primary-text: var(--dcs-red-700);
 }
-/* #endregion */
 
-/* #region Fake Glass Tokens */
+/* Glass tokens */
 :root {
   --fake-glass-lift: 40%;
   --fake-glass-tint: 15%;
@@ -153,10 +148,10 @@
   --badge-mix: 70%;
   --spot-opacity: 0.12;
 }
-/* #endregion */
 
+/* Tailwind theme colors; ui-* are overridden by each sheet theme */
 @theme {
-  /* #region Base */
+  /* Base */
   --color-dcs-red: var(--accent);
   --color-dcs-red-light: #ff7575;
   --color-dcs-red-dark: #b32d2d;
@@ -190,11 +185,10 @@
   --color-ui-scrim: var(--neutral-scrim);
   --color-ui-head: var(--color-ui-accent);
   --color-ui-head-fg: var(--neutral-white);
-  
-  --blur-spot: 4.25rem;
-  /* #endregion */
 
-  /* #region Cyberpunk Red */
+  --blur-spot: 4.25rem;
+
+  /* Cyberpunk Red */
   --color-cpr-red: #d7262e;
   --color-cpr-red-deep: #7a1116;
   --color-cpr-glow: #ff5a60;
@@ -212,12 +206,10 @@
   --color-cpr-track-line: rgb(215 38 46 / 0.22);
   --color-cpr-thumb: var(--color-cpr-red-deep);
   --color-cpr-thumb-hover: var(--color-cpr-red);
-  /* #endregion */
 
 }
 
-/* Cyberpunk Red, light theme */
-/* #region Scheda Cyberpunk Red: tema chiaro */
+/* Cyberpunk Red: light theme */
 :root:not([data-theme="dark"]) {
   --color-cpr-glow: #c3161f;
   --color-cpr-ink: #1a1415;
@@ -235,4 +227,3 @@
   --color-cpr-thumb-hover: #c3161f;
   --cpr-title-shadow: none;
 }
-/* #endregion */

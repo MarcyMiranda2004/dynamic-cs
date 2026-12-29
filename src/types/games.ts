@@ -14,6 +14,7 @@ export interface GameProps {
     accent: string;
 };
 
+// Supported games
 export const gamesSheets: GameProps[] = [
     {key: "cyberpunk-red", label: "Cyberpunk Red", shortLabel: "Cyberpunk RED", gameSystem: "cyberpunk-red", coverCard: CyberpunkRedCardCover, accent: "#38d5ff"},
     {key: "call-of-cthulhu-7e", label: "Call of Cthulhu (7e)", shortLabel: "Call of Cthulhu", gameSystem: "call-of-cthulhu-7e", coverCard: CallOfChtulhu, accent: "#b6f26b"},

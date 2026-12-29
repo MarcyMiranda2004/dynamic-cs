@@ -1,6 +1,7 @@
 import type {CharacterSummary} from "@/types/characters";
 import type {BaseSheet, CreationProgress, CreationStep} from "@/types/sheet";
 
+// Counts completed steps; the first missing one is the next step
 export const getCreationProgress = <TSheet extends BaseSheet>(sheet: TSheet, steps: CreationStep<TSheet>[]): CreationProgress => {
     const missing = steps.filter((step) => !step.isComplete(sheet));
 

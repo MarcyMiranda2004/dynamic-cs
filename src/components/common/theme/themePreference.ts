@@ -1,5 +1,7 @@
 import {useSyncExternalStore} from "react";
 
+// Light / dark / system preference, saved in localStorage
+// The first paint is handled by the script in index.html
 export type ThemePreference = 'light' | 'dark' | 'system';
 
 const STORAGE_KEY = 'theme';

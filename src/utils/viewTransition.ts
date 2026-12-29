@@ -1,15 +1,15 @@
 import type {NavigateFunction} from "react-router-dom";
 
-export const LOGO_TRANSITION_NAME = 'dcs-logo'; // riferimento per il logo
-export const LOGO_SLOT_ATTRIBUTE = 'data-logo-slot'; // riferimento per lo slot di arrivo del logo
+// Logo flight from the login page to the navbar
+export const LOGO_TRANSITION_NAME = 'dcs-logo';
+export const LOGO_SLOT_ATTRIBUTE = 'data-logo-slot';
 
-const TRANSITION_ATTRIBUTE = 'data-vt'; // riferimento per la transizione 
-const SLOT_WAIT_TIMEOUT_MS = 1500; // attesa massima ler l'animazione
+const TRANSITION_ATTRIBUTE = 'data-vt';
+const SLOT_WAIT_TIMEOUT_MS = 1500;
 
-// riduzione del movimento per i browser che non supportano la View Transition API
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-
+// Resolves when the element is in the DOM, or on timeout
 const waitForElement = (selector: string) => new Promise<void>((resolve) => {
     if (document.querySelector(selector)) return resolve();
 
@@ -35,7 +35,7 @@ export const navigateWithLogoFlight = (navigate: NavigateFunction, to: string) =
 
     const root = document.documentElement;
 
-    // nei browser che non supportano la View Transition API scatta il reduce del movimento che disattiva l'animazione in favor edi una transizione standard
+    // Picks the CSS variant in animations.css
     root.setAttribute(TRANSITION_ATTRIBUTE, prefersReducedMotion() ? 'login-home-reduced' : 'login-home');
 
     const transition = document.startViewTransition(async () => {

@@ -6,7 +6,7 @@ interface UiThemeProviderProps {
     children: ReactNode;
 };
 
-// Racchiude una scheda: la classe del tema imposta i token ui-* per tutti i componenti comuni al suo interno
+// Wraps a sheet: the theme class sets the ui-* tokens used by common components
 const UiThemeProvider = ({theme, children}: UiThemeProviderProps) => (
     <UiThemeContext value={theme}>
         <div className={`contents ${theme}`}>
